@@ -5,10 +5,11 @@ namespace Webkul\Attribute\Models;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Activity\Traits\LogsActivity;
 use Webkul\Attribute\Contracts\AttributeValue as AttributeValueContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class AttributeValue extends Model implements AttributeValueContract
 {
-    use LogsActivity;
+    use BelongsToTenant, LogsActivity;
 
     /**
      * Disable the default timestamps.

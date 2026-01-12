@@ -5,10 +5,12 @@ namespace Webkul\Collaboration\Models;
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Collaboration\Contracts\ChatChannelMember as ChatChannelMemberContract;
 use Webkul\Collaboration\Models\ChatChannelProxy;
+use Webkul\Tenant\Traits\BelongsToTenant;
 use Webkul\User\Models\UserProxy;
 
 class ChatChannelMember extends Model implements ChatChannelMemberContract
 {
+    use BelongsToTenant;
     protected $table = 'chat_channel_members';
 
     protected $fillable = [

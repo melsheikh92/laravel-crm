@@ -4,9 +4,11 @@ namespace Webkul\DataTransfer\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\DataTransfer\Contracts\ImportBatch as ImportBatchContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class ImportBatch extends Model implements ImportBatchContract
 {
+    use BelongsToTenant;
     /**
      * Indicates if the model should be timestamped.
      *

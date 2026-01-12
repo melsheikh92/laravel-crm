@@ -4,9 +4,11 @@ namespace Webkul\Marketing\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Marketing\Contracts\Event as EventContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class Event extends Model implements EventContract
 {
+    use BelongsToTenant;
     /**
      * The table associated with the model.
      *

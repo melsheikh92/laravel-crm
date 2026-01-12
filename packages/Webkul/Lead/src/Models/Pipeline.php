@@ -4,9 +4,11 @@ namespace Webkul\Lead\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Lead\Contracts\Pipeline as PipelineContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class Pipeline extends Model implements PipelineContract
 {
+    use BelongsToTenant;
     protected $table = 'lead_pipelines';
 
     /**

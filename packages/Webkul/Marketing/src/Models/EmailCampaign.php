@@ -7,9 +7,11 @@ use Webkul\Marketing\Contracts\EmailCampaign as EmailCampaignContract;
 use Webkul\User\Models\UserProxy;
 use Webkul\Marketing\Models\EmailTemplateProxy;
 use Webkul\Marketing\Models\CampaignRecipientProxy;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class EmailCampaign extends Model implements EmailCampaignContract
 {
+    use BelongsToTenant;
     protected $table = 'email_campaigns';
 
     protected $fillable = [

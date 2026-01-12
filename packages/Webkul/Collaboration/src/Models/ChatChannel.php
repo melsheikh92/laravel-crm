@@ -7,9 +7,11 @@ use Webkul\Collaboration\Contracts\ChatChannel as ChatChannelContract;
 use Webkul\User\Models\UserProxy;
 use Webkul\Collaboration\Models\ChatMessageProxy;
 use Webkul\Collaboration\Models\ChatChannelMemberProxy;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class ChatChannel extends Model implements ChatChannelContract
 {
+    use BelongsToTenant;
     protected $table = 'chat_channels';
 
     protected $fillable = [

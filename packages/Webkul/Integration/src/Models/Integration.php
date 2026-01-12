@@ -4,9 +4,11 @@ namespace Webkul\Integration\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Integration\Contracts\Integration as IntegrationContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class Integration extends Model implements IntegrationContract
 {
+    use BelongsToTenant;
     protected $table = 'integrations';
 
     protected $fillable = [

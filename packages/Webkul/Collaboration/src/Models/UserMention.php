@@ -7,9 +7,11 @@ use Webkul\Collaboration\Contracts\UserMention as UserMentionContract;
 use Webkul\Collaboration\Models\ChatMessageProxy;
 use Webkul\User\Models\UserProxy;
 use Webkul\Collaboration\Models\ChatChannelProxy;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class UserMention extends Model implements UserMentionContract
 {
+    use BelongsToTenant;
     protected $table = 'user_mentions';
 
     protected $fillable = [

@@ -5,10 +5,11 @@ namespace Webkul\Portal\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Webkul\Contact\Models\Person;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class PortalAccess extends Authenticatable
 {
-    use Notifiable;
+    use BelongsToTenant, Notifiable;
 
     /**
      * The table associated with the model.

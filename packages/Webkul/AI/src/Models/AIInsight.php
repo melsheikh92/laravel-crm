@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Webkul\AI\Contracts\AIInsight as AIInsightContract;
 use Webkul\Contact\Models\PersonProxy;
 use Webkul\Lead\Models\LeadProxy;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class AIInsight extends Model implements AIInsightContract
 {
+    use BelongsToTenant;
     /**
      * The table associated with the model.
      *

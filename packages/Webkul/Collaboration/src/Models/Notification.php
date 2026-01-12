@@ -4,10 +4,12 @@ namespace Webkul\Collaboration\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Collaboration\Contracts\Notification as NotificationContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 use Webkul\User\Models\UserProxy;
 
 class Notification extends Model implements NotificationContract
 {
+    use BelongsToTenant;
     protected $table = 'notifications';
 
     protected $fillable = [

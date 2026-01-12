@@ -4,9 +4,11 @@ namespace Webkul\Support\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Webkul\Support\Contracts\SupportTicket as SupportTicketContract;
+use Webkul\Tenant\Traits\BelongsToTenant;
 
 class SupportTicket extends Model implements SupportTicketContract
 {
+    use BelongsToTenant;
     protected $table = 'support_tickets';
 
     protected $fillable = [
