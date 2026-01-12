@@ -15,6 +15,7 @@ return [
         \Webkul\Product\Providers\ModuleServiceProvider::class,
         \Webkul\Quote\Providers\ModuleServiceProvider::class,
         \Webkul\Tag\Providers\ModuleServiceProvider::class,
+        \Webkul\Tenant\Providers\ModuleServiceProvider::class,
         \Webkul\User\Providers\ModuleServiceProvider::class,
         \Webkul\Warehouse\Providers\ModuleServiceProvider::class,
         \Webkul\WebForm\Providers\ModuleServiceProvider::class,
