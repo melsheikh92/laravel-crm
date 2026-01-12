@@ -1,25 +1,25 @@
 {
   "active": true,
-  "spec": "002-admin-mail-settings-configuration",
+  "spec": "005-multi-tenancy-support",
   "state": "building",
   "subtasks": {
     "completed": 0,
-    "total": 26,
+    "total": 0,
     "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "Documentation & Security",
-    "id": null,
-    "total": 3
+    "current": "",
+    "id": 0,
+    "total": 0
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 46,
-    "started_at": "2026-01-06T01:25:02.851892"
+    "number": 4,
+    "started_at": "2026-01-12T10:59:15.094998"
   },
-  "last_update": "2026-01-06T09:25:50.560388"
+  "last_update": "2026-01-12T11:11:35.748296"
 }
