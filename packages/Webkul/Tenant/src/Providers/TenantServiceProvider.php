@@ -33,5 +33,10 @@ class TenantServiceProvider extends ServiceProvider
             dirname(__DIR__).'/Config/tenant.php',
             'tenant'
         );
+
+        // Register tenant instance as a singleton
+        $this->app->singleton('tenant', function () {
+            return null;
+        });
     }
 }

@@ -13,7 +13,10 @@
     "autoload": {
         "psr-4": {
             "Webkul\\Tenant\\": "src/"
-        }
+        },
+        "files": [
+            "src/Helpers/helpers.php"
+        ]
     },
     "extra": {
         "laravel": {
