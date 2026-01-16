@@ -53,8 +53,18 @@ class UserController extends Controller
      */
     public function store(): View|JsonResponse
     {
+        // Get current tenant from context
+        $tenant = tenant();
+
+        // Validate that tenant context exists (except for super admin)
+        if (!$tenant) {
+            return new JsonResponse([
+                'message' => trans('admin::app.settings.users.index.no-tenant-context'),
+            ], 400);
+        }
+
         $this->validate(request(), [
-            'email'            => 'required|email|unique:users,email',
+            'email'            => 'required|email|unique:users,email,NULL,id,tenant_id,' . $tenant->id,
             'name'             => 'required',
             'password'         => 'nullable',
             'confirm_password' => 'nullable|required_with:password|same:password',
@@ -71,6 +81,9 @@ class UserController extends Controller
         ) {
             $data['password'] = bcrypt($data['password']);
         }
+
+        // Assign tenant_id from current tenant context
+        $data['tenant_id'] = $tenant->id;
 
         Event::dispatch('settings.user.create.before');
 

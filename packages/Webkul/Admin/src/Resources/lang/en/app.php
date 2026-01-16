@@ -1431,6 +1431,7 @@ return [
                 'user-define-error' => 'Can not delete system user.',
                 'active' => 'Active',
                 'inactive' => 'Inactive',
+                'no-tenant-context' => 'Cannot create user without tenant context.',
 
                 'datagrid' => [
                     'active' => 'Active',
