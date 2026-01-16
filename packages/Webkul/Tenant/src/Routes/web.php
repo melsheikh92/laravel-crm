@@ -5,6 +5,7 @@ use Webkul\Tenant\Http\Controllers\SuperAdminController;
 use Webkul\Tenant\Http\Controllers\TenantBrandingController;
 use Webkul\Tenant\Http\Controllers\TenantDomainController;
 use Webkul\Tenant\Http\Controllers\TenantInvitationController;
+use Webkul\Tenant\Http\Controllers\TenantUsageController;
 
 /**
  * Tenant invitation routes.
@@ -79,6 +80,20 @@ Route::group(['middleware' => ['web', 'user']], function () {
 
             Route::delete('{id}', [TenantDomainController::class, 'destroy'])
                 ->name('admin.tenant.domains.destroy');
+        });
+
+        /**
+         * Tenant usage dashboard.
+         */
+        Route::prefix('tenant/usage')->group(function () {
+            Route::get('/', [TenantUsageController::class, 'index'])
+                ->name('admin.tenant.usage.index');
+
+            Route::get('/data', [TenantUsageController::class, 'getData'])
+                ->name('admin.tenant.usage.data');
+
+            Route::post('/recalculate', [TenantUsageController::class, 'recalculate'])
+                ->name('admin.tenant.usage.recalculate');
         });
 
         /**
