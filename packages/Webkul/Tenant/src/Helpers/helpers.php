@@ -144,3 +144,112 @@ if (! function_exists('forget_tenant_setting')) {
         return tenant_settings()->forget($key);
     }
 }
+
+if (! function_exists('tenant_branding')) {
+    /**
+     * Get all branding settings for the current tenant.
+     *
+     * @return array
+     */
+    function tenant_branding(): array
+    {
+        return [
+            'logo' => tenant_setting('branding.logo'),
+            'favicon' => tenant_setting('branding.favicon'),
+            'name' => tenant_setting('branding.name'),
+            'tagline' => tenant_setting('branding.tagline'),
+            'primary_color' => tenant_setting('branding.primary_color'),
+            'secondary_color' => tenant_setting('branding.secondary_color'),
+        ];
+    }
+}
+
+if (! function_exists('tenant_logo')) {
+    /**
+     * Get the tenant logo URL.
+     *
+     * @param  string|null  $default
+     * @return string|null
+     */
+    function tenant_logo(?string $default = null): ?string
+    {
+        $logo = tenant_setting('branding.logo');
+
+        if ($logo) {
+            return \Illuminate\Support\Facades\Storage::url($logo);
+        }
+
+        return $default;
+    }
+}
+
+if (! function_exists('tenant_favicon')) {
+    /**
+     * Get the tenant favicon URL.
+     *
+     * @param  string|null  $default
+     * @return string|null
+     */
+    function tenant_favicon(?string $default = null): ?string
+    {
+        $favicon = tenant_setting('branding.favicon');
+
+        if ($favicon) {
+            return \Illuminate\Support\Facades\Storage::url($favicon);
+        }
+
+        return $default;
+    }
+}
+
+if (! function_exists('tenant_company_name')) {
+    /**
+     * Get the tenant company name.
+     *
+     * @param  string|null  $default
+     * @return string|null
+     */
+    function tenant_company_name(?string $default = null): ?string
+    {
+        return tenant_setting('branding.name', $default);
+    }
+}
+
+if (! function_exists('tenant_tagline')) {
+    /**
+     * Get the tenant tagline.
+     *
+     * @param  string|null  $default
+     * @return string|null
+     */
+    function tenant_tagline(?string $default = null): ?string
+    {
+        return tenant_setting('branding.tagline', $default);
+    }
+}
+
+if (! function_exists('tenant_primary_color')) {
+    /**
+     * Get the tenant primary color.
+     *
+     * @param  string  $default
+     * @return string
+     */
+    function tenant_primary_color(string $default = '#4F46E5'): string
+    {
+        return tenant_setting('branding.primary_color', $default);
+    }
+}
+
+if (! function_exists('tenant_secondary_color')) {
+    /**
+     * Get the tenant secondary color.
+     *
+     * @param  string  $default
+     * @return string
+     */
+    function tenant_secondary_color(string $default = '#10B981'): string
+    {
+        return tenant_setting('branding.secondary_color', $default);
+    }
+}

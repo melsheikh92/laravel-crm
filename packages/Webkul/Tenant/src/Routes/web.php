@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Webkul\Tenant\Http\Controllers\SuperAdminController;
+use Webkul\Tenant\Http\Controllers\TenantBrandingController;
 use Webkul\Tenant\Http\Controllers\TenantInvitationController;
 
 /**
@@ -40,6 +41,20 @@ Route::group(['middleware' => ['web', 'user']], function () {
 
             Route::delete('{id}', [TenantInvitationController::class, 'destroy'])
                 ->name('tenant.invitations.destroy');
+        });
+
+        /**
+         * Tenant branding settings.
+         */
+        Route::prefix('tenant/branding')->group(function () {
+            Route::get('edit', [TenantBrandingController::class, 'edit'])
+                ->name('admin.tenant.branding.edit');
+
+            Route::get('settings', [TenantBrandingController::class, 'get'])
+                ->name('admin.tenant.branding.get');
+
+            Route::put('update', [TenantBrandingController::class, 'update'])
+                ->name('admin.tenant.branding.update');
         });
 
         /**
