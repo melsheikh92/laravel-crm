@@ -29,6 +29,7 @@ class User extends Authenticatable implements UserContract
         'view_permission',
         'whatsapp_phone_number_id',
         'whatsapp_access_token',
+        'tenant_id',
     ];
 
     /**

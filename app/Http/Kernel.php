@@ -47,6 +47,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
             \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
+            \Webkul\Tenant\Http\Middleware\ValidateTenant::class,
         ],
     ];
 
@@ -69,5 +70,6 @@ class Kernel extends HttpKernel
         'verified'         => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'tenant.identify'  => \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
         'tenant.switch'    => \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
+        'tenant.validate'  => \Webkul\Tenant\Http\Middleware\ValidateTenant::class,
     ];
 }

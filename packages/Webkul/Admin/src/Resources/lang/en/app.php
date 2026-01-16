@@ -61,6 +61,7 @@ return [
         'activate-warning' => 'Your account is not activated yet. Please contact the administrator.',
         'login-error' => 'The credentials do not match our records.',
         'not-permission' => 'You do not have permission to access the admin panel.',
+        'tenant-mismatch' => 'You do not have permission to access this tenant.',
 
         'login' => [
             'email' => 'Email Address',

@@ -40,14 +40,29 @@ class SessionController extends Controller
             'password' => 'required',
         ]);
 
+        // Attempt authentication with tenant scoping
         if (! auth()->guard('user')->attempt(request(['email', 'password']), request('remember'))) {
             session()->flash('error', trans('admin::app.users.login-error'));
 
             return redirect()->back();
         }
 
-        if (auth()->guard('user')->user()->status == 0) {
+        $user = auth()->guard('user')->user();
+
+        // Check if user status is active
+        if ($user->status == 0) {
             session()->flash('warning', trans('admin::app.users.activate-warning'));
+
+            auth()->guard('user')->logout();
+
+            return redirect()->route('admin.session.create');
+        }
+
+        // Verify tenant context for non-super admin users
+        $tenant = app('tenant');
+
+        if ($tenant && $user->tenant_id != $tenant->id) {
+            session()->flash('error', trans('admin::app.users.tenant-mismatch'));
 
             auth()->guard('user')->logout();
 

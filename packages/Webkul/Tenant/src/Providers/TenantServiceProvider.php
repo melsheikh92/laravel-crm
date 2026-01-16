@@ -41,5 +41,17 @@ class TenantServiceProvider extends ServiceProvider
         $this->app->singleton('tenant', function () {
             return app(\Webkul\Tenant\Services\TenantManager::class)->getTenant();
         });
+
+        // Extend the Auth manager to add tenant-aware provider
+        $this->app->extend('auth', function ($auth) {
+            $auth->provider('tenant_aware', function ($app, array $config) {
+                return new \Webkul\Tenant\Auth\TenantAwareUserProvider(
+                    $app['hash'],
+                    $config['model']
+                );
+            });
+
+            return $auth;
+        });
     }
 }

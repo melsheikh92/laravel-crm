@@ -67,7 +67,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'tenant_aware',
             'model' => Webkul\User\Models\User::class,
         ],
 
