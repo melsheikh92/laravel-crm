@@ -17,6 +17,10 @@ class TenantServiceProvider extends ServiceProvider
 
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'tenant');
 
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'tenant');
+
+        $this->loadRoutesFrom(__DIR__.'/../Routes/web.php');
+
         $this->publishes([
             dirname(__DIR__).'/Config/tenant.php' => config_path('tenant.php'),
         ]);

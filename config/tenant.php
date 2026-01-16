@@ -291,4 +291,26 @@ return [
          */
         'prefix' => 'tenant:',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | User Invitation Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Settings related to inviting users to join a tenant.
+    |
+    */
+
+    'invitation' => [
+        /*
+         * Number of days before an invitation expires.
+         */
+        'expiration_days' => env('TENANT_INVITATION_EXPIRATION_DAYS', 7),
+
+        /*
+         * Maximum number of pending invitations per tenant.
+         * Set to null for unlimited.
+         */
+        'max_pending' => env('TENANT_MAX_PENDING_INVITATIONS', 100),
+    ],
 ];
