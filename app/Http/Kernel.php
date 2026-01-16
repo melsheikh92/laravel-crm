@@ -37,12 +37,16 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
+            \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
         ],
 
         'api' => [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
+            \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
         ],
     ];
 
@@ -63,5 +67,7 @@ class Kernel extends HttpKernel
         'signed'           => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle'         => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified'         => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'tenant.identify'  => \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
+        'tenant.switch'    => \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
     ];
 }
