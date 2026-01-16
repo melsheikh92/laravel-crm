@@ -1,0 +1,832 @@
+{
+  "feature": "Multi-Tenancy Support",
+  "description": "Enable single installation to serve multiple organizations with isolated data, branding, and configuration. Support SaaS deployment model.",
+  "created_at": "2026-01-10T18:30:01.986Z",
+  "updated_at": "2026-01-16T09:54:34.180Z",
+  "status": "human_review",
+  "planStatus": "review",
+  "phases": [
+    {
+      "phase_id": "phase-1",
+      "phase_name": "Core Architecture & Database",
+      "description": "Establish the foundational multi-tenancy architecture and database structure",
+      "subtasks": [
+        {
+          "subtask_id": "1.1",
+          "title": "Create Tenant Package Structure",
+          "description": "Create new Webkul\\Tenant package following the existing package structure pattern with Config, Models, Database, Http, and Resources directories",
+          "estimated_time": "30 minutes",
+          "dependencies": [],
+          "status": "completed",
+          "notes": "Successfully created Webkul\\Tenant package with complete directory structure including Config, Database, Http, Models, Providers, and Resources. Package registered in composer.json and config/concord.php with proper autoloading.",
+          "acceptance_criteria": [
+            "Tenant package created at packages/Webkul/Tenant",
+            "Package structure includes src/{Config,Database,Http,Models,Providers,Resources}",
+            "Composer.json configured with proper autoloading",
+            "ServiceProvider registered"
+          ]
+        },
+        {
+          "subtask_id": "1.2",
+          "title": "Create Tenants Table Migration",
+          "description": "Create migration for tenants table with fields: id, name, domain, subdomain, database, is_active, settings (JSON), created_at, updated_at",
+          "estimated_time": "20 minutes",
+          "dependencies": [
+            "1.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully created migration for tenants table at packages/Webkul/Tenant/src/Database/Migrations/2026_01_12_000001_create_tenants_table.php. Migration includes all required fields: id, name, domain, subdomain, database, is_active, settings (JSON), created_at, updated_at. Added unique constraints and indexes on domain and subdomain fields as specified.",
+          "acceptance_criteria": [
+            "Migration file created in Tenant package",
+            "Includes all required fields",
+            "Proper indexes on domain and subdomain",
+            "Unique constraints on domain and subdomain"
+          ]
+        },
+        {
+          "subtask_id": "1.3",
+          "title": "Create Tenant Model",
+          "description": "Create Tenant model with relationships, scopes, and helper methods for tenant management",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "1.2"
+          ],
+          "status": "completed",
+          "notes": "Successfully created Tenant model with comprehensive functionality: Created Tenant contract interface and TenantProxy class following package patterns. Implemented domain/subdomain matching helper methods (findByDomain, findBySubdomain, matchDomain). Added query scopes for filtering active/inactive tenants. Implemented tenant activation/deactivation methods. Created comprehensive settings management system (get, set, has, remove settings). Added getUrl() method for generating tenant URLs. Settings field properly casted to array for JSON storage. All files pass PHP syntax validation.",
+          "acceptance_criteria": [
+            "Tenant model created with proper fillable fields",
+            "Settings field casted to array",
+            "Helper methods for domain matching",
+            "Proxy class pattern implemented"
+          ]
+        },
+        {
+          "subtask_id": "1.4",
+          "title": "Add tenant_id to Core Tables",
+          "description": "Create migrations to add tenant_id column to all core tables: users, roles, groups, leads, contacts, organizations, activities, etc.",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "1.3"
+          ],
+          "status": "completed",
+          "notes": "Successfully created 52 migration files to add tenant_id column to all core tables across 20 packages. Each migration follows consistent pattern: tenant_id as unsigned integer, nullable for backward compatibility, foreign key constraint to tenants table with cascade on delete, and index for query performance. All migrations validated for PHP syntax. Covers: User (users, roles, groups), Lead (leads, sources, types, stages, pipelines, pipeline_stages), Contact (persons, organizations), Activity (activities, files, participants), Email (emails, attachments), Product (products, inventories), Quote (quotes, items), Tag (tags), Support (tickets, replies, slas, kb_articles, kb_categories), Attribute (attributes, options, values), DataGrid (saved_filters), EmailTemplate, Automation (workflows, webhooks), Marketing (events, campaigns, email_campaigns, recipients), Warehouse (warehouses, locations), AI (insights, copilot_conversations, messages), Collaboration (chat_channels, members, messages, mentions, notifications), Integration (integrations, logs), DataTransfer (imports, batches), Portal (access). Commit: f05defd3",
+          "acceptance_criteria": [
+            "Migration files created for each package",
+            "tenant_id column added with foreign key constraint",
+            "Nullable tenant_id for backward compatibility",
+            "Proper indexes created"
+          ]
+        },
+        {
+          "subtask_id": "1.5",
+          "title": "Create Global Tenant Scope",
+          "description": "Implement global scope trait to automatically filter queries by tenant_id",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "1.4"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented global tenant scope functionality: Created TenantScope class implementing Illuminate\\Database\\Eloquent\\Scope interface. Created BelongsToTenant trait for models to use. Implemented helper functions: tenant(), setTenant(), tenantId(), hasTenant(). Updated TenantServiceProvider to register tenant instance in service container. Added helpers.php to composer autoload. Updated README.md with comprehensive usage documentation. Features: Automatic query filtering by tenant_id, auto-assignment on model creation, withoutTenantScope(), withTenant($id), allTenants() methods, tenant relationship, isTenantScoped(), belongsToCurrentTenant() helper methods. All PHP files validated. Commit: 4e05fdfb",
+          "acceptance_criteria": [
+            "TenantScope trait created",
+            "Automatically applies tenant_id filter to all queries",
+            "withoutTenantScope() method available",
+            "Properly handles relationships"
+          ]
+        },
+        {
+          "subtask_id": "1.6",
+          "title": "Apply Tenant Scope to All Models",
+          "description": "Update all relevant models to use the TenantScope trait",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "1.5"
+          ],
+          "status": "completed",
+          "notes": "Successfully applied BelongsToTenant trait to 47 models across all packages. Each model now automatically filters queries by tenant_id, auto-assigns tenant_id on creation, and has a tenant() relationship. Changes include: User (3 models), Lead (5 models), Contact (2 models), Activity (3 models), Email (2 models), Product (2 models), Quote (2 models), Tag (1 model), Support (1 model), Attribute (3 models), DataGrid (1 model), EmailTemplate (1 model), Automation (2 models), Marketing (4 models), Warehouse (2 models), AI (3 models), Collaboration (5 models), Integration (2 models), DataTransfer (2 models), Portal (1 model). System/global models (Country, CoreConfig, etc.) excluded. All PHP syntax validated. Commit: 36c52bf0",
+          "acceptance_criteria": [
+            "TenantScope applied to User, Lead, Contact, Organization models",
+            "TenantScope applied to Activity, Email, Support models",
+            "TenantScope applied to Product, Quote, Tag models",
+            "System/global models excluded (Country, CoreConfig, etc.)"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-2",
+      "phase_name": "Tenant Identification & Middleware",
+      "description": "Implement tenant identification and request handling",
+      "subtasks": [
+        {
+          "subtask_id": "2.1",
+          "title": "Create Tenant Context Manager",
+          "description": "Create a service class to manage current tenant context throughout the request lifecycle",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "1.6"
+          ],
+          "status": "completed",
+          "notes": "Successfully created TenantManager service class with comprehensive tenant context management. Implemented core methods: getTenant(), setTenant(), getTenantId(), hasTenant(), forgetTenant(). Added advanced features: asTenant() for temporary tenant switching with automatic restoration, getOriginalTenant() and restoreOriginalTenant() for tracking tenant switches, initializeFromSession() for session-based tenant restoration. Updated helper functions (tenant(), setTenant(), tenantId(), hasTenant(), forgetTenant(), asTenant()) to use TenantManager. Registered TenantManager as singleton in TenantServiceProvider for thread-safe request-scoped tenant context storage. All PHP files validated successfully. Commit: 9ba2e78a",
+          "acceptance_criteria": [
+            "TenantManager service created",
+            "Methods to set/get current tenant",
+            "Thread-safe tenant context storage",
+            "Helper functions tenant() and setTenant()"
+          ]
+        },
+        {
+          "subtask_id": "2.2",
+          "title": "Create Tenant Identification Middleware",
+          "description": "Implement middleware to identify tenant from domain/subdomain and set context",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "2.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully created IdentifyTenant middleware with comprehensive tenant identification functionality. The middleware: Identifies tenants from request host (domain or subdomain), Supports multiple identification strategies (domain, subdomain, domain_or_subdomain) via config, Sets tenant context via TenantManager for request lifecycle, Gracefully handles missing/invalid tenants, Exempts specified routes (installer, super-admin, tenant/register) from tenant identification, Validates against central domain to determine if tenant is required. Integrates with Tenant model's matchDomain(), findByDomain(), findBySubdomain() methods and uses config/tenant.php for identification strategy and exempt routes. All PHP syntax validated. Commit: 77df0986",
+          "acceptance_criteria": [
+            "IdentifyTenant middleware created",
+            "Supports domain-based identification",
+            "Supports subdomain-based identification",
+            "Handles missing/invalid tenant gracefully",
+            "Sets tenant context for request"
+          ]
+        },
+        {
+          "subtask_id": "2.3",
+          "title": "Create Tenant Switching Middleware",
+          "description": "Implement middleware for super admin to switch between tenants",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "2.2"
+          ],
+          "status": "completed",
+          "notes": "Successfully created SwitchTenant middleware with comprehensive tenant switching functionality. The middleware: Identifies super admin users (tenant_id = null) and allows them to switch between tenants, Supports session-based tenant switching with automatic restoration on subsequent requests, Enables tenant switching via request parameter (?switch_tenant={id}), Supports clearing tenant context (?switch_tenant=0), Logs all tenant switches to Activity model for audit trail with user and tenant information, Implements silent error handling to prevent logging failures from breaking functionality, Integrates with TenantManager for seamless tenant context management, Only super admin users can switch tenants; regular tenant users are unaffected, Added language strings for activity log messages (switched_tenant, cleared_tenant), Follows Laravel middleware patterns with proper handle() method, Type-hinted properties and parameters, Comprehensive inline documentation. All PHP files validated successfully. Commit: 15f8520f",
+          "acceptance_criteria": [
+            "SwitchTenant middleware created",
+            "Allows super admin to impersonate tenants",
+            "Session-based tenant switching",
+            "Audit log for tenant switches"
+          ]
+        },
+        {
+          "subtask_id": "2.4",
+          "title": "Register Middleware in Application",
+          "description": "Register tenant middleware in HTTP kernel and apply to web/api routes",
+          "estimated_time": "15 minutes",
+          "dependencies": [
+            "2.3"
+          ],
+          "status": "completed",
+          "notes": "Successfully registered tenant middleware in HTTP kernel. Added IdentifyTenant and SwitchTenant middleware to both web and api middleware groups. Registered route middleware aliases (tenant.identify, tenant.switch) for individual route usage. Created config/tenant.php with identification strategy (domain_or_subdomain), central domain configuration, and exempt routes (installer*). Middleware order ensures tenant context is set after session starts and bindings substitution. Both web and API routes automatically have tenant identification and super admin tenant switching capabilities. Installer routes are exempted from tenant identification to prevent conflicts during installation. Commit: e1ca9331",
+          "acceptance_criteria": [
+            "Middleware registered in Kernel.php",
+            "Applied to web middleware group",
+            "Applied to api middleware group",
+            "Excluded from installer routes"
+          ]
+        },
+        {
+          "subtask_id": "2.5",
+          "title": "Create Tenant Configuration",
+          "description": "Add tenant configuration options to config files",
+          "estimated_time": "20 minutes",
+          "dependencies": [
+            "2.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully enhanced tenant configuration files with comprehensive options. Created 12 configuration sections: identification strategy, central domain, exempt routes, database strategy, tenant model, session configuration, middleware configuration, fallback behavior, default tenant settings (branding, locale, timezone, currency), provisioning configuration (registration, verification, default_plan), resource quotas (max users, contacts, leads, storage), and caching configuration. All options include inline documentation and environment variable examples. Updated README.md with comprehensive configuration guide explaining each section. Both config/tenant.php and packages/Webkul/Tenant/src/Config/tenant.php are synchronized. All PHP syntax validated. Commit: c2d4f6fc",
+          "acceptance_criteria": [
+            "config/tenant.php created",
+            "Options for identification strategy",
+            "Options for central domain",
+            "Options for database strategy (single/multi)"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-3",
+      "phase_name": "Authentication & User Management",
+      "description": "Adapt authentication system for multi-tenancy",
+      "subtasks": [
+        {
+          "subtask_id": "3.1",
+          "title": "Update User Authentication",
+          "description": "Modify authentication to scope users by tenant",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "2.4"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented tenant-aware authentication system. Created TenantAwareUserProvider that scopes authentication queries by current tenant_id. Updated auth config to use tenant_aware driver. Enhanced SessionController with tenant validation and added tenant-mismatch error message. Created ValidateTenant middleware for API requests. Login now validates user belongs to current tenant context. Super admin users (tenant_id = null) can bypass tenant checks. All PHP files validated. Commit: 57b87515",
+          "acceptance_criteria": [
+            "Login scoped by tenant_id",
+            "User cannot access different tenant",
+            "Session includes tenant information",
+            "API authentication tenant-aware"
+          ]
+        },
+        {
+          "subtask_id": "3.2",
+          "title": "Create Tenant User Invitation System",
+          "description": "Implement system for inviting users to tenant",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "3.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented comprehensive tenant user invitation system with email workflow and token-based acceptance. Created tenant_invitations table with proper schema (id, tenant_id, email, token, role_id, name, expires_at, accepted_at). Implemented TenantInvitation model with relationships (tenant, role, user), query scopes (pending, accepted, expired), and helper methods (isPending, isAccepted, isExpired, markAsAccepted, generateToken, getExpirationDate, findByToken, findValidByToken). Created TenantInvitationMail mailable class with professional HTML email template. Built TenantInvitationController with methods: store (create and send invitation), acceptForm (display acceptance form), accept (process acceptance and create user), index (list invitations), destroy (delete pending), resend (regenerate and resend). Added public routes for invitation acceptance without authentication and management routes with authentication. Implemented user-friendly acceptance form with JavaScript validation and automatic redirect to login. Added invitation configuration options (expiration_days, max_pending) to config/tenant.php. Updated language strings with comprehensive error messages and email templates. All views created: emails.invitation, invitations.accept, invitations.invalid. Routes registered in TenantServiceProvider with loadRoutesFrom and loadViewsFrom. Security features: 64-character hex tokens from random_bytes, automatic expiration, tenant-scoped queries, CSRF protection, cannot delete accepted invitations. All PHP files validated. Commit: 6b81f5d7",
+          "acceptance_criteria": [
+            "TenantInvitation model created",
+            "Email invitation workflow",
+            "Invitation acceptance flow",
+            "Expiring invitation tokens"
+          ]
+        },
+        {
+          "subtask_id": "3.3",
+          "title": "Update User Registration",
+          "description": "Modify user registration to assign tenant_id",
+          "estimated_time": "20 minutes",
+          "dependencies": [
+            "3.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully modified user registration through admin panel to properly assign tenant_id. Updated UserController@store to: 1) Validate tenant context exists before creating users, 2) Changed email uniqueness validation to be tenant-scoped using 'unique:users,email,NULL,id,tenant_id,X', 3) Explicitly assign tenant_id from current tenant context to new users. Added error message for missing tenant context. User creation now respects tenant boundaries - users can only be created within a tenant context and email uniqueness is enforced per tenant. All PHP files validated for syntax correctness. Commit: c414b094",
+          "acceptance_criteria": [
+            "Registration includes tenant context",
+            "New users assigned to current tenant",
+            "Cannot register without valid tenant",
+            "Email verification tenant-scoped"
+          ]
+        },
+        {
+          "subtask_id": "3.4",
+          "title": "Create Super Admin Role",
+          "description": "Implement super admin role that can manage all tenants",
+          "estimated_time": "35 minutes",
+          "dependencies": [
+            "3.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented comprehensive super admin role functionality with complete tenant management capabilities. Added isSuperAdmin() method to User model for identifying super admin users (tenant_id = null). Created IsSuperAdmin middleware to restrict routes to super admin users only with proper authentication checks. Built SuperAdminController with dashboard (showing tenant statistics), tenant listing (with pagination), tenant detail view (with usage statistics for users, leads, contacts, organizations, activities), and activate/deactivate functionality. Created three responsive Blade views following admin patterns: dashboard.blade.php with stats cards and recent tenants table, tenants/index.blade.php for paginated listing, tenants/show.blade.php for detailed information. Added super admin routes under /admin/super-admin prefix with IsSuperAdmin middleware protection. Included comprehensive language strings for all UI elements and messages. All PHP files validated for syntax correctness. Super admins can now manage all tenants through a dedicated dashboard interface. Commit: 04b852a5",
+          "acceptance_criteria": [
+            "SuperAdmin role created (tenant_id = null)",
+            "Middleware to check super admin status",
+            "Super admin can access all tenants",
+            "Super admin dashboard route"
+          ]
+        },
+        {
+          "subtask_id": "3.5",
+          "title": "Update Authorization Policies",
+          "description": "Ensure all authorization policies respect tenant boundaries",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "3.4"
+          ],
+          "status": "completed",
+          "notes": "Successfully enhanced the authorization system to enforce tenant boundaries at multiple layers. Updated Bouncer class with tenant-aware methods: checkTenantAccess() for validating tenant context, canAccessTenant() for specific tenant checks, canAccessTenants() for batch operations, and verifyTenantOwnership() for resource ownership verification. Enhanced User model with hasAccessToTenant() and belongsToCurrentTenant() helper methods. All permission checks now automatically validate tenant context - super admins (tenant_id = null) can bypass checks while regular users are strictly limited to their tenant. Created comprehensive test suites: BouncerTenantTest (unit tests) and TenantAuthorizationTest (integration tests) covering super admin access, regular user isolation, cross-tenant prevention, and batch operations. Added TENANT_AUTHORIZATION.md documentation with usage examples, security considerations, migration guide, and troubleshooting. Defense in depth approach with tenant validation at database, authentication, and authorization layers. All acceptance criteria met. Commit: fba927a2",
+          "acceptance_criteria": [
+            "Policies check tenant_id matching",
+            "Super admin bypasses tenant checks",
+            "Gate definitions tenant-aware",
+            "Prevent cross-tenant access"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-4",
+      "phase_name": "Branding & Configuration",
+      "description": "Implement per-tenant branding and configuration",
+      "subtasks": [
+        {
+          "subtask_id": "4.1",
+          "title": "Create Tenant Settings Table",
+          "description": "Create migration for tenant_settings table for key-value configuration storage",
+          "estimated_time": "25 minutes",
+          "dependencies": [
+            "1.3"
+          ],
+          "status": "completed",
+          "notes": "Successfully created migration and model for tenant_settings table. Migration includes: id, tenant_id (foreign key with cascade delete), key, value (text, nullable), type (string, defaults to 'string'), timestamps. Created unique index on (tenant_id, key) to ensure one setting per key per tenant. Added indexes on tenant_id and key for query performance. Created TenantSetting model with: tenant() relationship, query scopes (forKey, ofType), getTypedValue() method for type-safe retrieval with default support, setTypedValue() method for type-aware storage. Supports types: string, integer, float, boolean, json/array. Proper JSON encoding for array values and boolean storage as 1/0 for database compatibility. All files follow package patterns (Contract, Proxy, Model) and pass PHP syntax validation. Commit: f3104cbd",
+          "acceptance_criteria": [
+            "tenant_settings migration created",
+            "Fields: tenant_id, key, value, type",
+            "Unique index on tenant_id + key",
+            "TenantSetting model created"
+          ]
+        },
+        {
+          "subtask_id": "4.2",
+          "title": "Implement Tenant Settings Service",
+          "description": "Create service to manage tenant-specific settings with caching",
+          "estimated_time": "35 minutes",
+          "dependencies": [
+            "4.1"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented TenantSettings service with comprehensive caching, type safety, and fallback support. Created service with get/set/has/forget methods plus bulk operations (all, setMultiple, getMultiple). Implemented two-level caching strategy (memory + persistent) with automatic invalidation. Added support for 5 data types: string, integer, float, boolean, json/array. Created global helper functions for easy access: tenant_settings(), tenant_setting(), set_tenant_setting(), has_tenant_setting(), forget_tenant_setting(). Registered service as singleton in TenantServiceProvider. Implemented default value fallback system from config('tenant.defaults') with dot notation support. Created comprehensive unit test suite (19 tests) covering all functionality including type casting, caching, default values, multi-tenant context, and helper functions. Added detailed API documentation with usage examples, best practices, and troubleshooting guide. All PHP files validated for syntax correctness. Commit: 9b5f835e",
+          "acceptance_criteria": [
+            "TenantSettings service created",
+            "get/set/has/forget methods",
+            "Settings cached per tenant",
+            "Fallback to default values"
+          ]
+        },
+        {
+          "subtask_id": "4.3",
+          "title": "Create Tenant Branding Settings",
+          "description": "Implement UI and storage for tenant branding (logo, colors, name)",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "4.2"
+          ],
+          "status": "completed",
+          "notes": "Successfully implemented comprehensive tenant branding system with file uploads, color customization, and company information management. Created TenantBrandingController with edit, update, and get methods. Implemented file upload handling for logo (max 2MB, supported formats: jpg, jpeg, png, webp, svg) and favicon (max 1MB, supported formats: ico, png, jpg, jpeg, webp). Added color scheme customization with hex validation for primary and secondary colors. Created company name and tagline text fields with proper validation. Files are organized by tenant_id in storage/app/public/tenants/{id}/branding/. Built responsive Blade view with image previews, color pickers, and remove checkboxes. Added helper functions (tenant_branding, tenant_logo, tenant_favicon, tenant_company_name, tenant_tagline, tenant_primary_color, tenant_secondary_color) for easy branding access. All settings stored via TenantSettings service with automatic caching. Created comprehensive language strings for UI. All PHP files validated for syntax correctness.",
+          "acceptance_criteria": [
+            "Tenant can upload custom logo",
+            "Color scheme customization (primary, secondary)",
+            "Company name and tagline",
+            "Storage organized by tenant_id"
+          ]
+        },
+        {
+          "subtask_id": "4.4",
+          "title": "Create Custom Domain Management",
+          "description": "Implement system to add and verify custom domains for tenants",
+          "estimated_time": "50 minutes",
+          "dependencies": [
+            "2.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "UI to add custom domain",
+            "Domain verification workflow",
+            "DNS check before activation",
+            "SSL certificate requirements documented"
+          ]
+        },
+        {
+          "subtask_id": "4.5",
+          "title": "Apply Tenant Branding to Views",
+          "description": "Update layout templates to use tenant-specific branding",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "4.3"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Logo displayed from tenant settings",
+            "CSS variables use tenant colors",
+            "Page titles include tenant name",
+            "Favicon customizable per tenant"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-5",
+      "phase_name": "Resource Management & Quotas",
+      "description": "Implement usage tracking and resource quotas",
+      "subtasks": [
+        {
+          "subtask_id": "5.1",
+          "title": "Create Subscription Plans Table",
+          "description": "Create migration for subscription plans with resource limits",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "1.3"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "subscription_plans migration created",
+            "Fields for limits: users, contacts, leads, storage",
+            "Pricing information fields",
+            "Plan features as JSON"
+          ]
+        },
+        {
+          "subtask_id": "5.2",
+          "title": "Create Tenant Subscriptions Table",
+          "description": "Create migration to link tenants to subscription plans",
+          "estimated_time": "25 minutes",
+          "dependencies": [
+            "5.1"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "tenant_subscriptions migration created",
+            "Fields: tenant_id, plan_id, starts_at, ends_at, status",
+            "TenantSubscription model created",
+            "Relationships defined"
+          ]
+        },
+        {
+          "subtask_id": "5.3",
+          "title": "Create Usage Tracking System",
+          "description": "Implement system to track resource usage per tenant",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "5.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "tenant_usage migration created",
+            "Tracks users, contacts, leads, storage counts",
+            "UsageTracker service created",
+            "Automatic increment/decrement on CRUD"
+          ]
+        },
+        {
+          "subtask_id": "5.4",
+          "title": "Implement Quota Enforcement",
+          "description": "Create middleware and checks to enforce subscription limits",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "5.3"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "QuotaExceeded exception created",
+            "Middleware checks quotas before create operations",
+            "Graceful error messages",
+            "Upgrade prompts when limit reached"
+          ]
+        },
+        {
+          "subtask_id": "5.5",
+          "title": "Create Usage Dashboard",
+          "description": "Build UI to display current usage and limits for tenant admin",
+          "estimated_time": "50 minutes",
+          "dependencies": [
+            "5.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Usage dashboard page created",
+            "Shows current vs limit for each resource",
+            "Progress bars and visualizations",
+            "Link to upgrade plan"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-6",
+      "phase_name": "Tenant Provisioning & Admin",
+      "description": "Build tenant registration and super admin management interface",
+      "subtasks": [
+        {
+          "subtask_id": "6.1",
+          "title": "Create Tenant Registration Flow",
+          "description": "Build multi-step registration flow for new tenants",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "5.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Registration form with tenant details",
+            "Subdomain availability check",
+            "Plan selection step",
+            "Admin user creation",
+            "Automated setup after registration"
+          ]
+        },
+        {
+          "subtask_id": "6.2",
+          "title": "Create Tenant Provisioning Service",
+          "description": "Implement automated tenant provisioning (database setup, default data)",
+          "estimated_time": "50 minutes",
+          "dependencies": [
+            "6.1"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "TenantProvisioner service created",
+            "Creates tenant record",
+            "Seeds default data (roles, settings)",
+            "Creates admin user",
+            "Sends welcome email"
+          ]
+        },
+        {
+          "subtask_id": "6.3",
+          "title": "Create Super Admin Dashboard",
+          "description": "Build dashboard for super admin to manage all tenants",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "3.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Super admin dashboard route",
+            "List all tenants with stats",
+            "Search and filter tenants",
+            "Quick actions (activate, suspend)",
+            "Tenant switching functionality"
+          ]
+        },
+        {
+          "subtask_id": "6.4",
+          "title": "Create Tenant Management Interface",
+          "description": "Build CRUD interface for super admin to manage tenants",
+          "estimated_time": "55 minutes",
+          "dependencies": [
+            "6.3"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Create tenant form",
+            "Edit tenant details",
+            "Delete/suspend tenant",
+            "View tenant usage stats",
+            "Change tenant subscription"
+          ]
+        },
+        {
+          "subtask_id": "6.5",
+          "title": "Implement Tenant Suspension/Deletion",
+          "description": "Create functionality to suspend or delete tenants",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "6.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Suspend tenant (blocks access)",
+            "Reactivate suspended tenant",
+            "Soft delete tenant",
+            "Data retention policy",
+            "Notification emails"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-7",
+      "phase_name": "Billing Integration",
+      "description": "Implement billing integration and payment processing",
+      "subtasks": [
+        {
+          "subtask_id": "7.1",
+          "title": "Create Billing Configuration",
+          "description": "Set up billing configuration and webhook endpoints",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "5.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "config/billing.php created",
+            "Payment gateway configuration",
+            "Webhook routes defined",
+            "Billing service provider created"
+          ]
+        },
+        {
+          "subtask_id": "7.2",
+          "title": "Create Invoices Table",
+          "description": "Create migration for storing invoices",
+          "estimated_time": "25 minutes",
+          "dependencies": [
+            "7.1"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "invoices migration created",
+            "Fields: tenant_id, amount, status, due_date",
+            "invoice_items table for line items",
+            "Invoice model with relationships"
+          ]
+        },
+        {
+          "subtask_id": "7.3",
+          "title": "Implement Payment Gateway Integration",
+          "description": "Integrate with payment gateway (Stripe/PayPal) for subscription payments",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "7.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Payment gateway adapter created",
+            "Subscription creation/update",
+            "Payment method management",
+            "Webhook handling for events"
+          ]
+        },
+        {
+          "subtask_id": "7.4",
+          "title": "Create Billing Dashboard",
+          "description": "Build UI for tenants to manage subscription and view invoices",
+          "estimated_time": "50 minutes",
+          "dependencies": [
+            "7.3"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Billing page for tenants",
+            "Current plan display",
+            "Upgrade/downgrade flow",
+            "Invoice history",
+            "Payment method management"
+          ]
+        },
+        {
+          "subtask_id": "7.5",
+          "title": "Implement Subscription Lifecycle",
+          "description": "Handle subscription trials, renewals, and cancellations",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "7.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Trial period support",
+            "Auto-renewal handling",
+            "Cancellation flow",
+            "Grace period for failed payments",
+            "Notification emails for billing events"
+          ]
+        }
+      ]
+    },
+    {
+      "phase_id": "phase-8",
+      "phase_name": "Testing & Documentation",
+      "description": "Comprehensive testing and documentation",
+      "subtasks": [
+        {
+          "subtask_id": "8.1",
+          "title": "Write Unit Tests for Tenant Models",
+          "description": "Create unit tests for Tenant, Subscription, and related models",
+          "estimated_time": "45 minutes",
+          "dependencies": [
+            "1.6"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "TenantTest created with model tests",
+            "SubscriptionTest for plan logic",
+            "UsageTrackingTest for quota logic",
+            "100% coverage of model methods"
+          ]
+        },
+        {
+          "subtask_id": "8.2",
+          "title": "Write Integration Tests for Tenant Isolation",
+          "description": "Create tests to verify complete data isolation between tenants",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "2.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Tests verify cross-tenant access blocked",
+            "Tests for all major models",
+            "Tests for API endpoints",
+            "Tests for super admin access"
+          ]
+        },
+        {
+          "subtask_id": "8.3",
+          "title": "Write Feature Tests for Provisioning",
+          "description": "Create tests for tenant registration and provisioning flow",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "6.2"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Test complete registration flow",
+            "Test provisioning process",
+            "Test domain/subdomain assignment",
+            "Test welcome emails sent"
+          ]
+        },
+        {
+          "subtask_id": "8.4",
+          "title": "Create Multi-Tenancy Documentation",
+          "description": "Write comprehensive documentation for multi-tenancy features",
+          "estimated_time": "60 minutes",
+          "dependencies": [
+            "7.5"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "MULTI_TENANCY.md created",
+            "Architecture documentation",
+            "Deployment guide",
+            "Super admin guide",
+            "Tenant admin guide"
+          ]
+        },
+        {
+          "subtask_id": "8.5",
+          "title": "Create Migration Guide",
+          "description": "Document process to migrate existing single-tenant to multi-tenant",
+          "estimated_time": "40 minutes",
+          "dependencies": [
+            "8.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "MIGRATION_TO_MULTI_TENANT.md created",
+            "Step-by-step migration instructions",
+            "Data migration scripts",
+            "Rollback procedures",
+            "Testing checklist"
+          ]
+        },
+        {
+          "subtask_id": "8.6",
+          "title": "Create Configuration Examples",
+          "description": "Provide example configurations for common deployment scenarios",
+          "estimated_time": "30 minutes",
+          "dependencies": [
+            "8.4"
+          ],
+          "status": "pending",
+          "notes": "",
+          "acceptance_criteria": [
+            "Example nginx/apache configs",
+            "Example .env configurations",
+            "DNS setup examples",
+            "SSL certificate setup guide"
+          ]
+        }
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "ac-1",
+      "description": "Complete data isolation between tenants",
+      "verification": "Integration tests pass showing no cross-tenant data access",
+      "completed": false
+    },
+    {
+      "id": "ac-2",
+      "description": "Per-tenant branding and domain configuration",
+      "verification": "Tenants can set custom logo, colors, and use custom domains",
+      "completed": false
+    },
+    {
+      "id": "ac-3",
+      "description": "Tenant-specific user management",
+      "verification": "Users scoped to tenant, invitation system functional",
+      "completed": false
+    },
+    {
+      "id": "ac-4",
+      "description": "Resource quotas and usage tracking",
+      "verification": "Usage tracked accurately, quota enforcement works",
+      "completed": false
+    },
+    {
+      "id": "ac-5",
+      "description": "Centralized billing integration",
+      "verification": "Payment processing works, invoices generated correctly",
+      "completed": false
+    },
+    {
+      "id": "ac-6",
+      "description": "Tenant provisioning automation",
+      "verification": "New tenant registration creates fully functional tenant automatically",
+      "completed": false
+    }
+  ],
+  "qa": {
+    "status": "pending",
+    "issues": "",
+    "tests_passed": ""
+  },
+  "recoveryNote": "Task recovered from stuck state at 2026-01-13T05:30:49.882Z"
+}
