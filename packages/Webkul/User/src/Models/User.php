@@ -105,4 +105,14 @@ class User extends Authenticatable implements UserContract
 
         return in_array($permission, $this->role->permissions);
     }
+
+    /**
+     * Check if user is a super admin.
+     *
+     * @return bool
+     */
+    public function isSuperAdmin()
+    {
+        return is_null($this->tenant_id);
+    }
 }

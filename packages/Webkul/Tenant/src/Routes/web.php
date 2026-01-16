@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Webkul\Tenant\Http\Controllers\SuperAdminController;
 use Webkul\Tenant\Http\Controllers\TenantInvitationController;
 
 /**
@@ -39,6 +40,28 @@ Route::group(['middleware' => ['web', 'user']], function () {
 
             Route::delete('{id}', [TenantInvitationController::class, 'destroy'])
                 ->name('tenant.invitations.destroy');
+        });
+
+        /**
+         * Super admin routes.
+         */
+        Route::prefix('super-admin')->middleware([\Webkul\Tenant\Http\Middleware\IsSuperAdmin::class])->group(function () {
+            Route::get('/', [SuperAdminController::class, 'index'])
+                ->name('admin.super-admin.dashboard');
+
+            Route::prefix('tenants')->group(function () {
+                Route::get('/', [SuperAdminController::class, 'tenants'])
+                    ->name('admin.super-admin.tenants.index');
+
+                Route::get('{id}', [SuperAdminController::class, 'showTenant'])
+                    ->name('admin.super-admin.tenants.show');
+
+                Route::patch('{id}/activate', [SuperAdminController::class, 'activateTenant'])
+                    ->name('admin.super-admin.tenants.activate');
+
+                Route::patch('{id}/deactivate', [SuperAdminController::class, 'deactivateTenant'])
+                    ->name('admin.super-admin.tenants.deactivate');
+            });
         });
     });
 });
