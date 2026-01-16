@@ -91,6 +91,9 @@ class TenantServiceProvider extends ServiceProvider
         // Register UsageTracker as a singleton
         $this->app->singleton(\Webkul\Tenant\Services\UsageTracker::class);
 
+        // Register TenantProvisioner as a singleton
+        $this->app->singleton(\Webkul\Tenant\Services\TenantProvisioner::class);
+
         // Register tenant instance as a singleton for backward compatibility
         $this->app->singleton('tenant', function () {
             return app(\Webkul\Tenant\Services\TenantManager::class)->getTenant();

@@ -5,7 +5,28 @@ use Webkul\Tenant\Http\Controllers\SuperAdminController;
 use Webkul\Tenant\Http\Controllers\TenantBrandingController;
 use Webkul\Tenant\Http\Controllers\TenantDomainController;
 use Webkul\Tenant\Http\Controllers\TenantInvitationController;
+use Webkul\Tenant\Http\Controllers\TenantRegistrationController;
 use Webkul\Tenant\Http\Controllers\TenantUsageController;
+
+/**
+ * Tenant registration routes (public).
+ */
+Route::group(['middleware' => ['web']], function () {
+    Route::get('tenant/register', [TenantRegistrationController::class, 'showRegistrationForm'])
+        ->name('tenant.registration.form');
+
+    Route::get('tenant/registration/plans', [TenantRegistrationController::class, 'getPlans'])
+        ->name('tenant.registration.plans');
+
+    Route::post('tenant/registration/check-subdomain', [TenantRegistrationController::class, 'checkSubdomain'])
+        ->name('tenant.registration.check-subdomain');
+
+    Route::post('tenant/registration/validate-step', [TenantRegistrationController::class, 'validateStep'])
+        ->name('tenant.registration.validate-step');
+
+    Route::post('tenant/registration/register', [TenantRegistrationController::class, 'register'])
+        ->name('tenant.registration.register');
+});
 
 /**
  * Tenant invitation routes.

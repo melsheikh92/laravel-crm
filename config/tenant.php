@@ -207,7 +207,7 @@ return [
         /*
          * Enable public tenant registration.
          */
-        'enable_registration' => env('TENANT_REGISTRATION_ENABLED', false),
+        'registration' => env('TENANT_REGISTRATION_ENABLED', false),
 
         /*
          * Require email verification for new tenant admins.
@@ -223,6 +223,39 @@ return [
          * Auto-create default roles and permissions for new tenants.
          */
         'create_defaults' => true,
+
+        /*
+         * Reserved subdomains that cannot be used during registration.
+         */
+        'reserved_subdomains' => [
+            'www', 'mail', 'ftp', 'localhost', 'admin', 'api', 'app', 'blog',
+            'dev', 'staging', 'test', 'demo', 'email', 'smtp', 'pop', 'imap',
+            'ns1', 'ns2', 'dns', 'cdn', 'static', 'assets', 'media', 'help',
+            'support', 'docs', 'documentation', 'billing', 'payment', 'pay',
+            'secure', 'ssl', 'vpn', 'proxy', 'gateway', 'webmail', 'calendar',
+            'crm', 'erp', 'portal', 'dashboard', 'console', 'panel', 'cp',
+        ],
+
+        /*
+         * Default roles to create when provisioning a new tenant.
+         */
+        'default_roles' => [
+            [
+                'name'            => 'Administrator',
+                'description'     => 'Full access to all features',
+                'permission_type' => 'all',
+            ],
+            [
+                'name'            => 'Manager',
+                'description'     => 'Can manage leads, contacts, and activities',
+                'permission_type' => 'custom',
+            ],
+            [
+                'name'            => 'Sales',
+                'description'     => 'Can view and manage own leads and contacts',
+                'permission_type' => 'custom',
+            ],
+        ],
     ],
 
     /*

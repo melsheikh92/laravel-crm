@@ -471,8 +471,8 @@
           "dependencies": [
             "5.4"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully implemented comprehensive usage dashboard for tenant administrators. Created TenantUsageController with index(), getData(), and recalculate() methods. Built responsive Blade view (usage/index.blade.php) with current plan information, resource usage cards (users, contacts, leads, storage), color-coded progress bars (green < 70%, yellow < 90%, red >= 90%), unlimited resources indicator, trial period display, and upgrade/choose plan CTAs. Added comprehensive language strings for all UI elements. Routes registered at /admin/tenant/usage with view, JSON data, and recalculate endpoints. All files pass PHP syntax validation. Commit: 1bd4de7f",
           "acceptance_criteria": [
             "Usage dashboard page created",
             "Shows current vs limit for each resource",
