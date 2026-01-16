@@ -33,6 +33,14 @@ class Tenant extends Model implements TenantContract
     ];
 
     /**
+     * Get the subscription for the tenant.
+     */
+    public function subscription()
+    {
+        return $this->hasOne(TenantSubscriptionProxy::modelClass());
+    }
+
+    /**
      * Scope to filter active tenants.
      */
     public function scopeActive(Builder $query): Builder
