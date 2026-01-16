@@ -34,9 +34,12 @@ class TenantServiceProvider extends ServiceProvider
             'tenant'
         );
 
-        // Register tenant instance as a singleton
+        // Register TenantManager as a singleton
+        $this->app->singleton(\Webkul\Tenant\Services\TenantManager::class);
+
+        // Register tenant instance as a singleton for backward compatibility
         $this->app->singleton('tenant', function () {
-            return null;
+            return app(\Webkul\Tenant\Services\TenantManager::class)->getTenant();
         });
     }
 }

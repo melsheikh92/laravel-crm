@@ -1,6 +1,7 @@
 <?php
 
 use Webkul\Tenant\Models\Tenant;
+use Webkul\Tenant\Services\TenantManager;
 
 if (! function_exists('tenant')) {
     /**
@@ -10,7 +11,7 @@ if (! function_exists('tenant')) {
      */
     function tenant()
     {
-        return app('tenant');
+        return app(TenantManager::class)->getTenant();
     }
 }
 
@@ -23,15 +24,7 @@ if (! function_exists('setTenant')) {
      */
     function setTenant($tenant)
     {
-        if (is_int($tenant)) {
-            $tenant = Tenant::find($tenant);
-        }
-
-        app()->instance('tenant', $tenant);
-
-        if ($tenant && function_exists('session')) {
-            session(['tenant_id' => $tenant->id]);
-        }
+        app(TenantManager::class)->setTenant($tenant);
     }
 }
 
@@ -43,9 +36,7 @@ if (! function_exists('tenantId')) {
      */
     function tenantId()
     {
-        $tenant = tenant();
-
-        return $tenant ? $tenant->id : null;
+        return app(TenantManager::class)->getTenantId();
     }
 }
 
@@ -57,6 +48,32 @@ if (! function_exists('hasTenant')) {
      */
     function hasTenant()
     {
-        return tenant() !== null;
+        return app(TenantManager::class)->hasTenant();
+    }
+}
+
+if (! function_exists('forgetTenant')) {
+    /**
+     * Forget the current tenant.
+     *
+     * @return void
+     */
+    function forgetTenant()
+    {
+        app(TenantManager::class)->forgetTenant();
+    }
+}
+
+if (! function_exists('asTenant')) {
+    /**
+     * Execute callback as a specific tenant.
+     *
+     * @param  \Webkul\Tenant\Models\Tenant|int|null  $tenant
+     * @param  callable  $callback
+     * @return mixed
+     */
+    function asTenant($tenant, callable $callback)
+    {
+        return app(TenantManager::class)->asTenant($tenant, $callback);
     }
 }
