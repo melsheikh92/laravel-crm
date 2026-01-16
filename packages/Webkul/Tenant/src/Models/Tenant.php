@@ -41,6 +41,14 @@ class Tenant extends Model implements TenantContract
     }
 
     /**
+     * Get the usage record for the tenant.
+     */
+    public function usage()
+    {
+        return $this->hasOne(TenantUsageProxy::modelClass());
+    }
+
+    /**
      * Scope to filter active tenants.
      */
     public function scopeActive(Builder $query): Builder

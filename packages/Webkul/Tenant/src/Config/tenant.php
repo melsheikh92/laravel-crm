@@ -254,6 +254,47 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Usage Tracking Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configure automatic resource usage tracking for tenants.
+    |
+    */
+    'usage_tracking' => [
+        /*
+         * Enable automatic usage tracking.
+         * When enabled, resource counts are automatically updated on model events.
+         */
+        'enabled' => env('TENANT_USAGE_TRACKING_ENABLED', true),
+
+        /*
+         * Track the following resources:
+         * - users: Track user count
+         * - contacts: Track contact (person) count
+         * - leads: Track lead count
+         * - activities: Track activity count
+         */
+        'track_resources' => [
+            'users',
+            'contacts',
+            'leads',
+            'activities',
+        ],
+
+        /*
+         * Automatically recalculate usage periodically.
+         * This helps fix any discrepancies from automatic tracking.
+         */
+        'auto_recalculate' => env('TENANT_USAGE_AUTO_RECALCULATE', false),
+
+        /*
+         * Interval for auto-recalculation in hours.
+         */
+        'recalculate_interval' => env('TENANT_USAGE_RECALCULATE_INTERVAL', 24),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Caching Configuration
     |--------------------------------------------------------------------------
     |

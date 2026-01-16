@@ -253,3 +253,127 @@ if (! function_exists('tenant_secondary_color')) {
         return tenant_setting('branding.secondary_color', $default);
     }
 }
+
+if (! function_exists('usage_tracker')) {
+    /**
+     * Get the UsageTracker service instance.
+     *
+     * @return \Webkul\Tenant\Services\UsageTracker
+     */
+    function usage_tracker()
+    {
+        return app(\Webkul\Tenant\Services\UsageTracker::class);
+    }
+}
+
+if (! function_exists('tenant_usage')) {
+    /**
+     * Get the usage statistics for the current tenant.
+     *
+     * @return array
+     */
+    function tenant_usage(): array
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return [
+                'users' => 0,
+                'contacts' => 0,
+                'leads' => 0,
+                'activities' => 0,
+                'storage_mb' => 0,
+            ];
+        }
+
+        return usage_tracker()->getStatistics($tenantId);
+    }
+}
+
+if (! function_exists('track_usage')) {
+    /**
+     * Track resource usage for the current tenant.
+     *
+     * @param  string  $resource
+     * @param  string  $action
+     * @param  int  $amount
+     * @return bool
+     */
+    function track_usage(string $resource, string $action, int $amount = 1): bool
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return false;
+        }
+
+        return usage_tracker()->track($tenantId, $resource, $action, $amount);
+    }
+}
+
+if (! function_exists('increment_usage')) {
+    /**
+     * Increment resource usage for the current tenant.
+     *
+     * @param  string  $resource
+     * @param  int  $amount
+     * @return bool
+     */
+    function increment_usage(string $resource, int $amount = 1): bool
+    {
+        return track_usage($resource, 'increment', $amount);
+    }
+}
+
+if (! function_exists('decrement_usage')) {
+    /**
+     * Decrement resource usage for the current tenant.
+     *
+     * @param  string  $resource
+     * @param  int  $amount
+     * @return bool
+     */
+    function decrement_usage(string $resource, int $amount = 1): bool
+    {
+        return track_usage($resource, 'decrement', $amount);
+    }
+}
+
+if (! function_exists('has_exceeded_quota')) {
+    /**
+     * Check if current tenant has exceeded any quota limits.
+     *
+     * @param  array  $limits
+     * @return bool
+     */
+    function has_exceeded_quota(array $limits): bool
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return false;
+        }
+
+        return usage_tracker()->hasExceededLimits($tenantId, $limits);
+    }
+}
+
+if (! function_exists('get_usage_percentage')) {
+    /**
+     * Get usage percentage for a resource.
+     *
+     * @param  string  $resource
+     * @param  int|null  $limit
+     * @return float
+     */
+    function get_usage_percentage(string $resource, ?int $limit): float
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return 0;
+        }
+
+        return usage_tracker()->getUsagePercentage($tenantId, $resource, $limit);
+    }
+}

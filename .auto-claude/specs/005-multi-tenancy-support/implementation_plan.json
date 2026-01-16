@@ -420,8 +420,8 @@
           "dependencies": [
             "5.1"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully created tenant_subscriptions table migration with comprehensive subscription management. Migration includes: id (increments), tenant_id (foreign key with cascade), plan_id (foreign key with restrict), starts_at (datetime, nullable), ends_at (datetime, nullable), trial_ends_at (datetime, nullable for trial support), status (string, default 'active'), timestamps. Indexes created on tenant_id, plan_id, status, and ends_at for query performance. Created TenantSubscription model with relationships: tenant() and plan(). Query scopes: active(), cancelled(), onTrial(), expired(). Helper methods: isActive(), isCancelled(), isOnTrial(), isExpired(), cancel(), markAsExpired(), getRemainingDays(), getRemainingTrialDays(). Also created SubscriptionPlan model (from subtask 5.1 table) with helper methods and scopes. Added subscription() relationship to Tenant model. All files follow package patterns: Contract, Proxy, Model structure. All PHP files validated for syntax correctness. Commit: b4a7a2b9",
           "acceptance_criteria": [
             "tenant_subscriptions migration created",
             "Fields: tenant_id, plan_id, starts_at, ends_at, status",
@@ -437,8 +437,8 @@
           "dependencies": [
             "5.2"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully implemented comprehensive usage tracking system for tenant resources. Created tenant_usage table migration with fields: id, tenant_id, users_count, contacts_count, leads_count, activities_count, storage_used_mb, last_calculated_at. Created TenantUsage model (Contract + Proxy pattern) with helper methods: incrementResource(), decrementResource(), getResourceCount(), getUsagePercentages(), hasExceededLimits(), getExceededResource(), recalculate(), calculateStorageUsage(). Implemented UsageTracker service with methods: track(), increment(), decrement(), getUsage(), getStatistics(), recalculate(), hasExceededLimits(), trackStorage(), syncAll(), getUsagePercentage(). Created TenantResourceObserver to automatically track usage on model events (created, deleted, restored). Registered observers for User, Person, Lead, and Activity models in TenantServiceProvider. Added usage_tracking configuration section to config/tenant.php with enabled flag, track_resources array, and auto_recalculate option. Created global helper functions: usage_tracker(), tenant_usage(), track_usage(), increment_usage(), decrement_usage(), has_exceeded_quota(), get_usage_percentage(). Added usage() relationship to Tenant model. All PHP files validated for syntax correctness. Usage tracking now automatically increments/decrements counts when tenant-scoped resources are created or deleted. Commit: [pending]",
           "acceptance_criteria": [
             "tenant_usage migration created",
             "Tracks users, contacts, leads, storage counts",

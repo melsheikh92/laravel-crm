@@ -24,6 +24,47 @@ class TenantServiceProvider extends ServiceProvider
         $this->publishes([
             dirname(__DIR__).'/Config/tenant.php' => config_path('tenant.php'),
         ]);
+
+        // Register usage tracking observers if enabled
+        if (config('tenant.usage_tracking.enabled', true)) {
+            $this->registerUsageObservers();
+        }
+    }
+
+    /**
+     * Register model observers for usage tracking.
+     *
+     * @return void
+     */
+    protected function registerUsageObservers()
+    {
+        // User model observer
+        if (class_exists(\Webkul\User\Models\User::class)) {
+            \Webkul\User\Models\User::observe(
+                new \Webkul\Tenant\Observers\TenantResourceObserver('users')
+            );
+        }
+
+        // Contact (Person) model observer
+        if (class_exists(\Webkul\Contact\Models\Person::class)) {
+            \Webkul\Contact\Models\Person::observe(
+                new \Webkul\Tenant\Observers\TenantResourceObserver('contacts')
+            );
+        }
+
+        // Lead model observer
+        if (class_exists(\Webkul\Lead\Models\Lead::class)) {
+            \Webkul\Lead\Models\Lead::observe(
+                new \Webkul\Tenant\Observers\TenantResourceObserver('leads')
+            );
+        }
+
+        // Activity model observer
+        if (class_exists(\Webkul\Activity\Models\Activity::class)) {
+            \Webkul\Activity\Models\Activity::observe(
+                new \Webkul\Tenant\Observers\TenantResourceObserver('activities')
+            );
+        }
     }
 
     /**
@@ -46,6 +87,9 @@ class TenantServiceProvider extends ServiceProvider
             $tenantManager = app(\Webkul\Tenant\Services\TenantManager::class);
             return new \Webkul\Tenant\Services\TenantSettings($tenantManager->getTenant());
         });
+
+        // Register UsageTracker as a singleton
+        $this->app->singleton(\Webkul\Tenant\Services\UsageTracker::class);
 
         // Register tenant instance as a singleton for backward compatibility
         $this->app->singleton('tenant', function () {
