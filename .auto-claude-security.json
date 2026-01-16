@@ -135,6 +135,11 @@
     "docker-buildx",
     "docker-compose",
     "dockerfile",
+    "erb",
+    "gem",
+    "ipython",
+    "irb",
+    "jupyter",
     "mysql",
     "mysqladmin",
     "mysqlcheck",
@@ -142,13 +147,22 @@
     "mysqlimport",
     "mysqlshow",
     "node",
+    "notebook",
     "npm",
     "npx",
+    "pdb",
     "php",
     "phpunit",
+    "pip",
+    "pip3",
+    "pipx",
+    "pudb",
+    "python",
+    "python3",
     "redis-benchmark",
     "redis-cli",
     "redis-server",
+    "ruby",
     "sail",
     "ts-node",
     "tsc",
@@ -167,11 +181,14 @@
   "custom_commands": [],
   "detected_stack": {
     "languages": [
+      "python",
       "javascript",
       "typescript",
+      "ruby",
       "php"
     ],
     "package_managers": [
+      "npm",
       "composer"
     ],
     "frameworks": [
@@ -204,7 +221,8 @@
       "capture-screenshots.sh"
     ]
   },
-  "project_dir": "/Users/mahmoudelsheikh/Downloads/Workspace/laravel-crm/.auto-claude/worktrees/tasks/005-multi-tenancy-support",
-  "created_at": "2026-01-12T11:22:14.849642",
-  "project_hash": "b6ef201e715868b974170691b81aff3e"
+  "project_dir": "/Users/mahmoudelsheikh/Downloads/Workspace/laravel-crm",
+  "created_at": "2026-01-11T17:11:51.554280",
+  "project_hash": "e25c54eda320c9884626aa73a8ffe340",
+  "inherited_from": "/Users/mahmoudelsheikh/Downloads/Workspace/laravel-crm"
 }
