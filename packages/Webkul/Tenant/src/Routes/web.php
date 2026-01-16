@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Webkul\Tenant\Http\Controllers\SuperAdminController;
 use Webkul\Tenant\Http\Controllers\TenantBrandingController;
+use Webkul\Tenant\Http\Controllers\TenantDomainController;
 use Webkul\Tenant\Http\Controllers\TenantInvitationController;
 
 /**
@@ -55,6 +56,29 @@ Route::group(['middleware' => ['web', 'user']], function () {
 
             Route::put('update', [TenantBrandingController::class, 'update'])
                 ->name('admin.tenant.branding.update');
+        });
+
+        /**
+         * Tenant custom domains.
+         */
+        Route::prefix('tenant/domains')->group(function () {
+            Route::get('/', [TenantDomainController::class, 'index'])
+                ->name('admin.tenant.domains.index');
+
+            Route::post('/', [TenantDomainController::class, 'store'])
+                ->name('admin.tenant.domains.store');
+
+            Route::post('{id}/verify', [TenantDomainController::class, 'verify'])
+                ->name('admin.tenant.domains.verify');
+
+            Route::post('{id}/set-primary', [TenantDomainController::class, 'setPrimary'])
+                ->name('admin.tenant.domains.set-primary');
+
+            Route::post('{id}/check-ssl', [TenantDomainController::class, 'checkSsl'])
+                ->name('admin.tenant.domains.check-ssl');
+
+            Route::delete('{id}', [TenantDomainController::class, 'destroy'])
+                ->name('admin.tenant.domains.destroy');
         });
 
         /**
