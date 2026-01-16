@@ -379,8 +379,8 @@
           "dependencies": [
             "4.3"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully updated all layout templates to use tenant-specific branding with full backward compatibility. Updated Admin Layout (index.blade.php and anonymous.blade.php): Page titles now include tenant company name, favicon uses tenant_favicon() with system fallback, CSS variables use tenant_primary_color() and tenant_secondary_color(). Updated Admin Header (header/index.blade.php): Logo displays from tenant_logo() with system fallback, logo alt text uses tenant company name. Updated Portal Layout (master.blade.php): Page title includes tenant company name, favicon support using tenant_favicon(), CSS variables use tenant colors, navbar brand uses tenant company name. All changes maintain backward compatibility with existing configuration system via priority chain: tenant settings → core config → defaults. All files pass PHP syntax validation. Commit: cb1f44cf",
           "acceptance_criteria": [
             "Logo displayed from tenant settings",
             "CSS variables use tenant colors",
@@ -403,8 +403,8 @@
           "dependencies": [
             "1.3"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully created subscription_plans table migration with comprehensive resource limits and pricing support. Schema includes: id (increments), name (plan name), code (unique identifier), description (text, nullable), price (decimal 12,4), currency (3-char code, default USD), billing_interval (monthly/quarterly/yearly), trial_days (nullable), max_users (nullable for unlimited), max_contacts (nullable), max_leads (nullable), max_storage_mb (nullable), features (JSON), is_active (boolean, default true), sort_order (integer, default 0), timestamps. Indexes created on code, is_active, billing_interval, and sort_order for performance. All resource limit fields are nullable to support unlimited plans. Features field stores JSON array of plan features. Pricing uses decimal precision for accurate calculations. PHP syntax validated successfully.",
           "acceptance_criteria": [
             "subscription_plans migration created",
             "Fields for limits: users, contacts, leads, storage",
