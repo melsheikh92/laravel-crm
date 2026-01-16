@@ -201,4 +201,19 @@ return [
         'confirm-delete' => 'Are you sure you want to delete this domain?',
         'warning-delete-primary' => 'This is your primary domain. You cannot delete it without setting another domain as primary first.',
     ],
+    'quota' => [
+        'exceeded' => 'You have exceeded your :resource limit. Current usage: :current of :max.',
+        'no-limit-set' => 'No limit has been set for :resource.',
+        'resources' => [
+            'users' => 'Users',
+            'contacts' => 'Contacts',
+            'leads' => 'Leads',
+            'activities' => 'Activities',
+            'storage' => 'Storage',
+        ],
+        'upgrade-required' => 'Upgrade Required',
+        'upgrade-message' => 'You have reached the limit of your current plan. To continue, please upgrade to a higher plan.',
+        'upgrade-button' => 'Upgrade Plan',
+        'contact-support' => 'Or contact support for assistance',
+    ],
 ];

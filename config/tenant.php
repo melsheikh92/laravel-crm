@@ -268,6 +268,85 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Quota Enforcement
+    |--------------------------------------------------------------------------
+    |
+    | Configure how quota limits are enforced for tenant resources.
+    |
+    */
+
+    'quota_enforcement' => [
+        /*
+         * Enable quota enforcement checks.
+         * When disabled, tenants can exceed their plan limits.
+         */
+        'enabled' => env('TENANT_QUOTA_ENFORCEMENT_ENABLED', true),
+
+        /*
+         * Routes that are exempt from quota checking.
+         * Wildcards (*) are supported.
+         */
+        'exempt_routes' => [
+            'admin/tenants/*',  // Super admin routes
+            'super-admin/*',
+        ],
+
+        /*
+         * Allow operations that would exceed quota but with warnings.
+         * When false, operations are blocked before exceeding limits.
+         */
+        'soft_mode' => env('TENANT_QUOTA_SOFT_MODE', false),
+
+        /*
+         * Show upgrade prompts when quota is exceeded.
+         */
+        'show_upgrade_prompt' => true,
+
+        /*
+         * Grace period percentage (e.g., 10 means allow 10% over limit).
+         * Set to 0 for strict enforcement.
+         */
+        'grace_period_percent' => 0,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Usage Tracking Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configure how resource usage is tracked for tenants.
+    |
+    */
+
+    'usage_tracking' => [
+        /*
+         * Enable automatic usage tracking.
+         */
+        'enabled' => env('TENANT_USAGE_TRACKING_ENABLED', true),
+
+        /*
+         * Resources to track automatically.
+         */
+        'track_resources' => [
+            'users',
+            'contacts',
+            'leads',
+            'activities',
+        ],
+
+        /*
+         * Automatically recalculate usage from actual data periodically.
+         */
+        'auto_recalculate' => env('TENANT_USAGE_AUTO_RECALCULATE', false),
+
+        /*
+         * Recalculation interval in hours.
+         */
+        'recalculate_interval' => 24,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Caching Configuration
     |--------------------------------------------------------------------------
     |

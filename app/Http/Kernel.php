@@ -71,5 +71,6 @@ class Kernel extends HttpKernel
         'tenant.identify'  => \Webkul\Tenant\Http\Middleware\IdentifyTenant::class,
         'tenant.switch'    => \Webkul\Tenant\Http\Middleware\SwitchTenant::class,
         'tenant.validate'  => \Webkul\Tenant\Http\Middleware\ValidateTenant::class,
+        'tenant.quota'     => \Webkul\Tenant\Http\Middleware\CheckQuotas::class,
     ];
 }

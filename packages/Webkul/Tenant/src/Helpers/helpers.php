@@ -377,3 +377,119 @@ if (! function_exists('get_usage_percentage')) {
         return usage_tracker()->getUsagePercentage($tenantId, $resource, $limit);
     }
 }
+
+if (! function_exists('check_quota')) {
+    /**
+     * Check if a resource quota would be exceeded.
+     *
+     * @param  string  $resource
+     * @return bool
+     */
+    function check_quota(string $resource): bool
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return false; // No quota check without tenant
+        }
+
+        $subscription = \Webkul\Tenant\Models\TenantSubscriptionProxy::where('tenant_id', $tenantId)
+            ->active()
+            ->first();
+
+        if (!$subscription) {
+            return false; // No subscription means no limits
+        }
+
+        $plan = $subscription->plan;
+        $limit = $plan->getLimit($resource);
+
+        if ($limit === null) {
+            return false; // Unlimited
+        }
+
+        $usage = usage_tracker()->getUsage($tenantId);
+
+        if (!$usage) {
+            return false; // No usage recorded
+        }
+
+        $currentUsage = $usage->getResourceCount($resource);
+
+        return $currentUsage >= $limit;
+    }
+}
+
+if (! function_exists('get_quota_limit')) {
+    /**
+     * Get the quota limit for a resource.
+     *
+     * @param  string  $resource
+     * @return int|null
+     */
+    function get_quota_limit(string $resource): ?int
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return null;
+        }
+
+        $subscription = \Webkul\Tenant\Models\TenantSubscriptionProxy::where('tenant_id', $tenantId)
+            ->active()
+            ->first();
+
+        if (!$subscription) {
+            return null;
+        }
+
+        return $subscription->plan->getLimit($resource);
+    }
+}
+
+if (! function_exists('get_quota_usage')) {
+    /**
+     * Get the current usage for a resource.
+     *
+     * @param  string  $resource
+     * @return int
+     */
+    function get_quota_usage(string $resource): int
+    {
+        $tenantId = tenantId();
+
+        if (!$tenantId) {
+            return 0;
+        }
+
+        $usage = usage_tracker()->getUsage($tenantId);
+
+        if (!$usage) {
+            return 0;
+        }
+
+        return $usage->getResourceCount($resource);
+    }
+}
+
+if (! function_exists('can_create_resource')) {
+    /**
+     * Check if a resource can be created based on quota limits.
+     *
+     * @param  string  $resource
+     * @param  int  $count
+     * @return bool
+     */
+    function can_create_resource(string $resource, int $count = 1): bool
+    {
+        $limit = get_quota_limit($resource);
+
+        if ($limit === null) {
+            return true; // Unlimited
+        }
+
+        $currentUsage = get_quota_usage($resource);
+
+        return ($currentUsage + $count) <= $limit;
+    }
+}
