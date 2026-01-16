@@ -6,7 +6,7 @@
 >
 
 <head>
-    <title>{{ $title ?? '' }}</title>
+    <title>{{ $title ?? '' }}{{ tenant_company_name() ? ' - ' . tenant_company_name() : '' }}</title>
 
     <meta charset="UTF-8">
 
@@ -48,7 +48,14 @@
         rel="stylesheet"
     />
 
-    @if ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
+    @if ($favicon = tenant_favicon())
+        <link
+            type="image/x-icon"
+            href="{{ $favicon }}"
+            rel="shortcut icon"
+            sizes="16x16"
+        >
+    @elseif ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
         <link
             type="image/x-icon"
             href="{{ Storage::url($favicon) }}"
@@ -70,7 +77,8 @@
     @endif
 
     @php
-        $brandColor = core()->getConfigData('general.settings.menu_color.brand_color') ?? '#533181';
+        $brandColor = tenant_primary_color(core()->getConfigData('general.settings.menu_color.brand_color') ?? '#533181');
+        $secondaryColor = tenant_secondary_color('#10B981');
     @endphp
 
     @stack('styles')
@@ -78,6 +86,7 @@
     <style>
         :root {
             --brand-color: {{ $brandColor }};
+            --secondary-color: {{ $secondaryColor }};
         }
 
         {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}

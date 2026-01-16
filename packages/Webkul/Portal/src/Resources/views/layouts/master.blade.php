@@ -4,7 +4,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Customer Portal') - {{ config('app.name') }}</title>
+    <title>@yield('title', 'Customer Portal'){{ tenant_company_name() ? ' - ' . tenant_company_name() : config('app.name') }}</title>
+
+    <!-- Favicon -->
+    @if ($favicon = tenant_favicon())
+        <link
+            type="image/x-icon"
+            href="{{ $favicon }}"
+            rel="shortcut icon"
+            sizes="16x16"
+        >
+    @endif
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,13 +25,15 @@
     <style>
         :root {
             --primary-color:
-                {{ core()->getConfigData('portal.general.settings.primary_color') ?? '#4F46E5' }}
+                {{ tenant_primary_color(core()->getConfigData('portal.general.settings.primary_color') ?? '#4F46E5') }}
             ;
             --primary-hover:
-                {{ core()->getConfigData('portal.general.settings.primary_color') ?? '#4338CA' }}
+                {{ tenant_primary_color(core()->getConfigData('portal.general.settings.primary_color') ?? '#4338CA') }}
             ;
             /* Ideal to have a darker shade logic */
-            --secondary-color: #64748B;
+            --secondary-color:
+                {{ tenant_secondary_color('#64748B') }}
+            ;
             --bg-color:
                 {{ core()->getConfigData('portal.general.settings.background_color') ?? '#F8FAFC' }}
             ;
@@ -248,7 +260,7 @@
     @auth('portal')
         <header class="navbar">
             <div class="container flex items-center justify-between">
-                <a href="{{ route('portal.dashboard') }}" class="nav-brand">{{ config('app.name') }} Portal</a>
+                <a href="{{ route('portal.dashboard') }}" class="nav-brand">{{ tenant_company_name(config('app.name')) }} Portal</a>
 
                 <nav class="flex items-center">
                     <a href="{{ route('portal.dashboard') }}"

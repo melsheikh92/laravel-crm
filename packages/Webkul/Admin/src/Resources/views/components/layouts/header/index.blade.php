@@ -5,7 +5,13 @@
         <x-admin::layouts.sidebar.mobile />
         
         <a href="{{ route('admin.dashboard.index') }}">
-            @if ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
+            @if ($logo = tenant_logo())
+                <img
+                    class="h-10"
+                    src="{{ $logo }}"
+                    alt="{{ tenant_company_name(config('app.name')) }}"
+                />
+            @elseif ($logo = core()->getConfigData('general.general.admin_logo.logo_image'))
                 <img
                     class="h-10"
                     src="{{ Storage::url($logo) }}"
