@@ -233,6 +233,11 @@ return [
          * Retry interval in days
          */
         'retry_interval_days' => env('BILLING_RETRY_INTERVAL_DAYS', 3),
+
+        /*
+         * Days before expiry to process renewal
+         */
+        'renewal_days_before' => env('BILLING_RENEWAL_DAYS_BEFORE', 3),
     ],
 
     /*

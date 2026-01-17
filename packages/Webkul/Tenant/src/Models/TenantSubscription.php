@@ -24,6 +24,8 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
         'gateway_subscription_id',
         'payment_method_id',
         'gateway_data',
+        'payment_failure_count',
+        'grace_period_ends_at',
     ];
 
     /**
@@ -35,6 +37,7 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
         'starts_at'              => 'datetime',
         'ends_at'                => 'datetime',
         'trial_ends_at'          => 'datetime',
+        'grace_period_ends_at'   => 'datetime',
         'gateway_data'           => 'array',
     ];
 
@@ -152,6 +155,25 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
         }
 
         return false;
+    }
+
+    /**
+     * Check if the subscription is in grace period.
+     */
+    public function isInGracePeriod(): bool
+    {
+        return $this->status === 'past_due'
+            && $this->grace_period_ends_at
+            && $this->grace_period_ends_at->isFuture();
+    }
+
+    /**
+     * Check if auto-renewal is disabled for this subscription.
+     */
+    public function isAutoRenewalDisabled(): bool
+    {
+        return isset($this->gateway_data['cancel_at_period_end'])
+            && $this->gateway_data['cancel_at_period_end'] === true;
     }
 
     /**

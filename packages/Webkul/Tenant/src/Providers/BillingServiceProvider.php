@@ -26,6 +26,13 @@ class BillingServiceProvider extends ServiceProvider
 
         // Load billing views
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'billing');
+
+        // Register console commands
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                \Webkul\Tenant\Console\Commands\ProcessSubscriptionsCommand::class,
+            ]);
+        }
     }
 
     /**
@@ -49,5 +56,8 @@ class BillingServiceProvider extends ServiceProvider
 
         // Register invoice service (to be implemented in subtask 7.2)
         $this->app->singleton(\Webkul\Tenant\Services\InvoiceService::class);
+
+        // Register subscription lifecycle service
+        $this->app->singleton(\Webkul\Tenant\Services\SubscriptionLifecycleService::class);
     }
 }
