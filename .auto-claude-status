@@ -3,23 +3,23 @@
   "spec": "005-multi-tenancy-support",
   "state": "building",
   "subtasks": {
-    "completed": 7,
+    "completed": 6,
     "total": 42,
-    "in_progress": 0,
+    "in_progress": 1,
     "failed": 0
   },
   "phase": {
-    "current": "phase-7",
-    "id": 7,
-    "total": 8
+    "current": "",
+    "id": 0,
+    "total": 0
   },
   "workers": {
     "active": 0,
     "max": 1
   },
   "session": {
-    "number": 43,
+    "number": 44,
     "started_at": "2026-01-16T12:39:34.349769"
   },
-  "last_update": "2026-01-17T20:28:00.000000"
+  "last_update": "2026-01-17T20:15:14.347275"
 }
