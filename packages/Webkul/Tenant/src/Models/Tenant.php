@@ -4,10 +4,12 @@ namespace Webkul\Tenant\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Webkul\Tenant\Contracts\Tenant as TenantContract;
 
 class Tenant extends Model implements TenantContract
 {
+    use SoftDeletes;
     /**
      * The attributes that are mass assignable.
      *

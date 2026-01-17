@@ -425,4 +425,65 @@ return [
          */
         'max_pending' => env('TENANT_MAX_PENDING_INVITATIONS', 100),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Data Retention Policy
+    |--------------------------------------------------------------------------
+    |
+    | Configure how long deleted tenant data is retained before permanent
+    | deletion. This is important for compliance and recovery purposes.
+    |
+    */
+
+    'retention' => [
+        /*
+         * Number of days to retain soft-deleted tenants before permanent deletion.
+         * Set to null to disable automatic permanent deletion.
+         */
+        'soft_delete_days' => env('TENANT_SOFT_DELETE_RETENTION_DAYS', 30),
+
+        /*
+         * Number of days to retain suspended tenant data.
+         * After this period, suspended tenants may be automatically deleted.
+         * Set to null to disable automatic deletion of suspended tenants.
+         */
+        'suspended_days' => env('TENANT_SUSPENDED_RETENTION_DAYS', 90),
+
+        /*
+         * Enable automatic cleanup of expired tenants.
+         * This should be run via a scheduled task.
+         */
+        'auto_cleanup' => env('TENANT_AUTO_CLEANUP_ENABLED', false),
+
+        /*
+         * Notification preferences for tenant lifecycle events.
+         */
+        'notifications' => [
+            /*
+             * Send email when tenant is suspended.
+             */
+            'suspension' => env('TENANT_NOTIFY_SUSPENSION', true),
+
+            /*
+             * Send email when tenant is reactivated.
+             */
+            'reactivation' => env('TENANT_NOTIFY_REACTIVATION', true),
+
+            /*
+             * Send email when tenant is deleted (deprovisioned).
+             */
+            'deletion' => env('TENANT_NOTIFY_DELETION', true),
+
+            /*
+             * Send warning email before scheduled data deletion.
+             */
+            'deletion_warning' => env('TENANT_NOTIFY_DELETION_WARNING', true),
+
+            /*
+             * Number of days before deletion to send warning.
+             */
+            'warning_days_before' => env('TENANT_DELETION_WARNING_DAYS', 7),
+        ],
+    ],
 ];

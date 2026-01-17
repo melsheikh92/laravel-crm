@@ -5,6 +5,10 @@ namespace Webkul\Tenant\Services;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Webkul\Tenant\Mails\TenantDeprovisioningMail;
+use Webkul\Tenant\Mails\TenantReactivationMail;
+use Webkul\Tenant\Mails\TenantSuspensionMail;
 use Webkul\Tenant\Mails\TenantWelcomeMail;
 use Webkul\Tenant\Models\SubscriptionPlan;
 use Webkul\Tenant\Models\Tenant;
@@ -13,7 +17,6 @@ use Webkul\Tenant\Models\TenantUsage;
 use Webkul\User\Models\User;
 use Webkul\User\Repositories\RoleRepository;
 use Webkul\User\Repositories\UserRepository;
-use Illuminate\Support\Facades\Mail;
 
 class TenantProvisioner
 {
@@ -260,11 +263,17 @@ class TenantProvisioner
      * Deprovision a tenant (soft delete with cleanup).
      *
      * @param  Tenant  $tenant
+     * @param  string  $reason
      * @return bool
      */
-    public function deprovision(Tenant $tenant): bool
+    public function deprovision(Tenant $tenant, string $reason = 'Account deleted due to policy violation or administrative action.'): bool
     {
         Event::dispatch('tenant.provisioning.deprovision.start', $tenant);
+
+        // Send deprovisioning notification before deleting if enabled
+        if (config('tenant.retention.notifications.deletion', true)) {
+            $this->sendDeprovisioningNotification($tenant, $reason);
+        }
 
         // Soft delete the tenant
         $tenant->delete();
@@ -272,6 +281,32 @@ class TenantProvisioner
         Event::dispatch('tenant.provisioning.deprovision.complete', $tenant);
 
         return true;
+    }
+
+    /**
+     * Send deprovisioning notification to tenant admin users.
+     *
+     * @param  Tenant  $tenant
+     * @param  string  $reason
+     * @return void
+     */
+    protected function sendDeprovisioningNotification(Tenant $tenant, string $reason): void
+    {
+        try {
+            $adminUsers = User::where('tenant_id', $tenant->id)
+                ->where('status', 1)
+                ->whereHas('role', function ($query) {
+                    $query->where('permission_type', 'all');
+                })
+                ->get();
+
+            foreach ($adminUsers as $admin) {
+                Mail::to($admin->email)->queue(new TenantDeprovisioningMail($tenant, $reason));
+            }
+        } catch (\Exception $e) {
+            // Log error but don't fail the deprovisioning
+            report($e);
+        }
     }
 
     /**
@@ -289,16 +324,47 @@ class TenantProvisioner
 
         Event::dispatch('tenant.provisioning.reactivate.after', $tenant);
 
+        // Send reactivation notification if enabled
+        if (config('tenant.retention.notifications.reactivation', true)) {
+            $this->sendReactivationNotification($tenant);
+        }
+
         return true;
+    }
+
+    /**
+     * Send reactivation notification to tenant admin users.
+     *
+     * @param  Tenant  $tenant
+     * @return void
+     */
+    protected function sendReactivationNotification(Tenant $tenant): void
+    {
+        try {
+            $adminUsers = User::where('tenant_id', $tenant->id)
+                ->where('status', 1)
+                ->whereHas('role', function ($query) {
+                    $query->where('permission_type', 'all');
+                })
+                ->get();
+
+            foreach ($adminUsers as $admin) {
+                Mail::to($admin->email)->queue(new TenantReactivationMail($tenant));
+            }
+        } catch (\Exception $e) {
+            // Log error but don't fail the reactivation
+            report($e);
+        }
     }
 
     /**
      * Suspend a tenant.
      *
      * @param  Tenant  $tenant
+     * @param  string  $reason
      * @return bool
      */
-    public function suspend(Tenant $tenant): bool
+    public function suspend(Tenant $tenant, string $reason = 'Account suspended due to policy violation or administrative action.'): bool
     {
         Event::dispatch('tenant.provisioning.suspend.before', $tenant);
 
@@ -307,6 +373,37 @@ class TenantProvisioner
 
         Event::dispatch('tenant.provisioning.suspend.after', $tenant);
 
+        // Send suspension notification if enabled
+        if (config('tenant.retention.notifications.suspension', true)) {
+            $this->sendSuspensionNotification($tenant, $reason);
+        }
+
         return true;
+    }
+
+    /**
+     * Send suspension notification to tenant admin users.
+     *
+     * @param  Tenant  $tenant
+     * @param  string  $reason
+     * @return void
+     */
+    protected function sendSuspensionNotification(Tenant $tenant, string $reason): void
+    {
+        try {
+            $adminUsers = User::where('tenant_id', $tenant->id)
+                ->where('status', 1)
+                ->whereHas('role', function ($query) {
+                    $query->where('permission_type', 'all');
+                })
+                ->get();
+
+            foreach ($adminUsers as $admin) {
+                Mail::to($admin->email)->queue(new TenantSuspensionMail($tenant, $reason));
+            }
+        } catch (\Exception $e) {
+            // Log error but don't fail the suspension
+            report($e);
+        }
     }
 }
