@@ -25,6 +25,14 @@ class TenantServiceProvider extends ServiceProvider
             dirname(__DIR__).'/Config/tenant.php' => config_path('tenant.php'),
         ]);
 
+        // Register console commands
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                \Webkul\Tenant\Console\Commands\MigrateToMultiTenant::class,
+                \Webkul\Tenant\Console\Commands\VerifyMigration::class,
+            ]);
+        }
+
         // Register usage tracking observers if enabled
         if (config('tenant.usage_tracking.enabled', true)) {
             $this->registerUsageObservers();
