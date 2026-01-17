@@ -37,13 +37,48 @@ class SuperAdminController extends Controller
     /**
      * Display a listing of all tenants.
      *
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\View\View
      */
-    public function tenants()
+    public function tenants(Request $request)
     {
-        $tenants = TenantProxy::orderBy('created_at', 'desc')->paginate(20);
+        $query = TenantProxy::query();
 
-        return view('tenant::super-admin.tenants.index', compact('tenants'));
+        // Search by name, domain, or subdomain
+        if ($request->has('search') && ! empty($request->search)) {
+            $searchTerm = $request->search;
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', "%{$searchTerm}%")
+                  ->orWhere('domain', 'like', "%{$searchTerm}%")
+                  ->orWhere('subdomain', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        // Filter by status
+        if ($request->has('status') && ! empty($request->status)) {
+            if ($request->status === 'active') {
+                $query->where('is_active', 1);
+            } elseif ($request->status === 'inactive') {
+                $query->where('is_active', 0);
+            }
+        }
+
+        // Order by
+        $orderBy = $request->get('order_by', 'created_at');
+        $orderDir = $request->get('order_dir', 'desc');
+        $query->orderBy($orderBy, $orderDir);
+
+        $tenants = $query->paginate(20)->withQueryString();
+
+        return view('tenant::super-admin.tenants.index', [
+            'tenants' => $tenants,
+            'filters' => [
+                'search' => $request->search,
+                'status' => $request->status,
+                'order_by' => $orderBy,
+                'order_dir' => $orderDir,
+            ],
+        ]);
     }
 
     /**
