@@ -128,14 +128,35 @@ Route::group(['middleware' => ['web', 'user']], function () {
                 Route::get('/', [SuperAdminController::class, 'tenants'])
                     ->name('admin.super-admin.tenants.index');
 
+                Route::get('create', [SuperAdminController::class, 'create'])
+                    ->name('admin.super-admin.tenants.create');
+
+                Route::post('/', [SuperAdminController::class, 'store'])
+                    ->name('admin.super-admin.tenants.store');
+
                 Route::get('{id}', [SuperAdminController::class, 'showTenant'])
                     ->name('admin.super-admin.tenants.show');
+
+                Route::get('{id}/edit', [SuperAdminController::class, 'edit'])
+                    ->name('admin.super-admin.tenants.edit');
+
+                Route::put('{id}', [SuperAdminController::class, 'update'])
+                    ->name('admin.super-admin.tenants.update');
+
+                Route::delete('{id}', [SuperAdminController::class, 'destroy'])
+                    ->name('admin.super-admin.tenants.destroy');
 
                 Route::patch('{id}/activate', [SuperAdminController::class, 'activateTenant'])
                     ->name('admin.super-admin.tenants.activate');
 
                 Route::patch('{id}/deactivate', [SuperAdminController::class, 'deactivateTenant'])
                     ->name('admin.super-admin.tenants.deactivate');
+
+                Route::get('{id}/subscription', [SuperAdminController::class, 'editSubscription'])
+                    ->name('admin.super-admin.tenants.subscription.edit');
+
+                Route::put('{id}/subscription', [SuperAdminController::class, 'updateSubscription'])
+                    ->name('admin.super-admin.tenants.subscription.update');
             });
         });
     });

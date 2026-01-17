@@ -14,6 +14,12 @@
         </div>
 
         <div class="flex gap-2">
+            <a href="{{ route('admin.super-admin.tenants.edit', $tenant->id) }}" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
+                Edit
+            </a>
+            <a href="{{ route('admin.super-admin.tenants.subscription.edit', $tenant->id) }}" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
+                Subscription
+            </a>
             @if($tenant->is_active)
                 <form method="POST" action="{{ route('admin.super-admin.tenants.deactivate', $tenant->id) }}">
                     @csrf

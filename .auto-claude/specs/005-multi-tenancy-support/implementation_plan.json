@@ -531,8 +531,8 @@
           "dependencies": [
             "3.4"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully enhanced super admin dashboard with comprehensive search, filter, and management capabilities. Added search functionality (by name, domain, subdomain), status filter (active/inactive/all), sorting options (created date, name), quick action buttons (view, activate/deactivate, switch to tenant), active filters display with removable tags, results count, and improved UI/UX with responsive design. All acceptance criteria met. Commit: ae7be195",
           "acceptance_criteria": [
             "Super admin dashboard route",
             "List all tenants with stats",
