@@ -50,6 +50,14 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
     }
 
     /**
+     * Get the invoices for the subscription.
+     */
+    public function invoices()
+    {
+        return $this->hasMany(InvoiceProxy::modelClass());
+    }
+
+    /**
      * Scope a query to only include active subscriptions.
      */
     public function scopeActive($query)

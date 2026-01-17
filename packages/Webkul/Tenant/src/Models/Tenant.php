@@ -51,6 +51,14 @@ class Tenant extends Model implements TenantContract
     }
 
     /**
+     * Get the invoices for the tenant.
+     */
+    public function invoices()
+    {
+        return $this->hasMany(InvoiceProxy::modelClass());
+    }
+
+    /**
      * Scope to filter active tenants.
      */
     public function scopeActive(Builder $query): Builder

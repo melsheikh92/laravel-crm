@@ -593,7 +593,7 @@
             "5.2"
           ],
           "status": "completed",
-          "notes": "Successfully created comprehensive billing configuration system. Created config/billing.php with full payment gateway support (Stripe, PayPal, local). Configured webhook endpoints for both Stripe and PayPal. Created BillingServiceProvider with route loading and service registration (BillingService, PaymentGatewayManager, InvoiceService). Defined all billing routes including public webhook endpoints and protected management routes. Created WebhookController with handleStripe() and handlePayPal() methods. Created placeholder controllers (BillingController, SubscriptionController, InvoiceController, PaymentMethodController) and services for implementation in subtasks 7.2-7.4. Added comprehensive documentation in BILLING_CONFIGURATION.md with setup instructions, environment variables, webhook configuration, and troubleshooting. Registered BillingServiceProvider in Tenant\\Providers\\ModuleServiceProvider. All PHP files validated for syntax correctness. Commit: pending",
+          "notes": "Successfully created comprehensive billing configuration system. Created config/billing.php with full payment gateway support (Stripe, PayPal, local). Configured webhook endpoints for both Stripe and PayPal. Created BillingServiceProvider with route loading and service registration (BillingService, PaymentGatewayManager, InvoiceService). Defined all billing routes including public webhook endpoints and protected management routes. Created WebhookController with handleStripe() and handlePayPal() methods. Created placeholder controllers (BillingController, SubscriptionController, InvoiceController, PaymentMethodController) and services for implementation in subtasks 7.2-7.4. Added comprehensive documentation in BILLING_CONFIGURATION.md with setup instructions, environment variables, webhook configuration, and troubleshooting. Registered BillingServiceProvider in Tenant\\Providers\\ModuleServiceProvider. All PHP files validated for syntax correctness. Commit: 15bfbd72",
           "acceptance_criteria": [
             "config/billing.php created",
             "Payment gateway configuration",
@@ -609,8 +609,8 @@
           "dependencies": [
             "7.1"
           ],
-          "status": "pending",
-          "notes": "",
+          "status": "completed",
+          "notes": "Successfully created comprehensive invoice system with migrations and models. Created invoices table migration with fields: id, tenant_id (foreign key), subscription_id (nullable foreign key), invoice_number (unique), currency (3 chars), subtotal, tax_amount, total, status (draft/pending/paid/failed/cancelled), due_date, paid_at, notes, metadata (JSON), timestamps. Created invoice_items table migration with fields: id, invoice_id (foreign key), description, quantity, unit_price, tax, total, timestamps. Both migrations include proper foreign key constraints and indexes for query performance. Created Invoice model with relationships: tenant(), subscription(), items(). Query scopes: draft(), pending(), paid(), failed(), cancelled(), overdue(). Helper methods: isPaid(), isPending(), isOverdue(), isDraft(), markAsPaid(), markAsFailed(), markAsCancelled(), getFormattedTotal(), getFormattedSubtotal(), getFormattedTaxAmount(), calculateTotals(). Created InvoiceItem model with invoice() relationship, calculateTotal() method, and formatted amount getters. Created Contract and Proxy classes for both Invoice and InvoiceItem following package patterns. Added invoices() relationship to Tenant model. Added invoices() relationship to TenantSubscription model. All PHP files validated for syntax correctness.",
           "acceptance_criteria": [
             "invoices migration created",
             "Fields: tenant_id, amount, status, due_date",
