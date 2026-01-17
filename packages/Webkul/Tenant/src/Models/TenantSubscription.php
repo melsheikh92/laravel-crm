@@ -20,6 +20,10 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
         'ends_at',
         'trial_ends_at',
         'status',
+        'gateway_type',
+        'gateway_subscription_id',
+        'payment_method_id',
+        'gateway_data',
     ];
 
     /**
@@ -28,9 +32,10 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
      * @var array
      */
     protected $casts = [
-        'starts_at'     => 'datetime',
-        'ends_at'       => 'datetime',
-        'trial_ends_at' => 'datetime',
+        'starts_at'              => 'datetime',
+        'ends_at'                => 'datetime',
+        'trial_ends_at'          => 'datetime',
+        'gateway_data'           => 'array',
     ];
 
     /**
@@ -55,6 +60,14 @@ class TenantSubscription extends Model implements TenantSubscriptionContract
     public function invoices()
     {
         return $this->hasMany(InvoiceProxy::modelClass());
+    }
+
+    /**
+     * Get the payment method for the subscription.
+     */
+    public function paymentMethod()
+    {
+        return $this->belongsTo(PaymentMethodProxy::modelClass());
     }
 
     /**
