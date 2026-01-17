@@ -14,6 +14,18 @@
         <testsuite name="Feature">
             <directory suffix="Test.php">./tests/Feature</directory>
         </testsuite>
+
+        <testsuite name="Tenant-Unit">
+            <directory suffix="Test.php">./packages/Webkul/Tenant/tests/Unit</directory>
+        </testsuite>
+
+        <testsuite name="Tenant-Feature">
+            <directory suffix="Test.php">./packages/Webkul/Tenant/tests/Feature</directory>
+        </testsuite>
+
+        <testsuite name="Tenant-Integration">
+            <directory suffix="Test.php">./packages/Webkul/Tenant/tests/Integration</directory>
+        </testsuite>
     </testsuites>
 
     <source>
